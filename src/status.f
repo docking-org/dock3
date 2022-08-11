@@ -4,9 +4,10 @@ c procedure.
       module status
 
       implicit none
+      integer, parameter :: SYMMETRYFAIL = -5
+      integer, parameter :: STRAIN = -4
       integer, parameter :: MIXMATCHED = -3
       integer, parameter :: CLASHES = -2
-      integer, parameter :: STRAIN = -4
       integer, parameter :: NOTCHECKED = -1
       integer, parameter :: NOMATCH = 0
       integer, parameter :: OUTSIDEGRIDS = 1

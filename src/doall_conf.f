@@ -30,6 +30,7 @@ c returns a status from status.h indicating success or what kind of failure
       use matchtype
       use transfm_conf
       use check_conf_og
+      use check_conf_sym
       use score_conf
 
 c XXX: GFortran needs these to come first (TS)
@@ -104,9 +105,13 @@ c      write(6,*) "temp_status is", temp_status
      &    allminlimits, allmaxlimits) !do outside grid stuff
       if (temp_status .eqv. .true.) then !outside grid, quit now
         confstat = OUTSIDEGRIDS !see status.h
-c      write(6,*) "temp_status is", temp_status
+c       write(6,*) "temp_status is", temp_status
+        temp_status = conf_fails_symmetry_op(conf, db2lig, maxtyv,
+     &      sra, srb) !do symmetry stuff
+      else if (temp_status .eqv. .true.) then !fails symmetry op, quit now
+        confstat = SYMMETRYFAIL !see status.h
       else
-c        write(6,*) "running calc_score_conf"
+c       write(6,*) "running calc_score_conf"
 c       write(*,*) "conf =", conf
 c       write(*,*) "start,lengistgi=",lengistgi
         call calc_score_conf(conf, options0, db2lig, grids0,

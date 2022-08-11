@@ -437,6 +437,17 @@ c    --if no good poses of this ligand are found goto the next ligand --
      &            'outside_grids'
             endif
             cycle !next ligand
+          else if (dock_status .eq. SYMMETRYFAIL) then
+            write(OUTDOCK, outdockerr) molct, db2lig%refcod,
+     &          match%nmatch, ligscore%numscored, telaps,
+     &          'symmetry_fail'
+            if ((options0%minimize .eq. 1) .and.
+     &          (options0%output_premin .eq. 1)) then
+              write(OUTDOCK_premin, outdockerr) molct, db2lig%refcod,
+     &            match%nmatch, ligscore%numscored, telaps,
+     &            'symmetry_fail'
+            endif
+            cycle !next ligand
           else if (dock_status .eq. BUMPED) then 
             write(OUTDOCK, outdockerr) molct, db2lig%refcod, 
      &          match%nmatch, ligscore%numscored, telaps, 'bump'
