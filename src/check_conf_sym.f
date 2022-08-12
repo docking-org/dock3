@@ -41,13 +41,13 @@ c returns .false. if all pass.
       real repulsion_ij, attraction_ij, energy_ij ! energy terms for each atom pair
 
       rot_mat = transpose(reshape((/ 
-     &  1, 0, 0, 
-     &  0, 1, 0, 
+     &  1, 0.019, 0, 
+     &  -0.019, 1, 0, 
      &  0, 0, 1 
      &  /), shape(rot_mat)))
-      transl_vec = (/ 1.0, 1.0, 1.0 /)
+      transl_vec = (/ -2.238, 2.266, 4.747 /)
 
-      energy_thresh = 10000000.0
+      energy_thresh = 0.0
 
       do tempcoord_j = db2lig%conf_coord(1, conf),
      &    db2lig%conf_coord(2, conf)
