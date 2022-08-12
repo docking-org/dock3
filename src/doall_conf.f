@@ -65,7 +65,7 @@ c return variables
       !integer, intent(out) :: confstat !return value 
       integer :: confstat !return value
 
-      logical temp_status !temporary status holder
+      logical fails_og_check, fails_sym_check !bools for checks
       real asum, bsum !temp holders for vdw energy
 
       integer count, tempcoord, tempatom
@@ -98,17 +98,14 @@ c     ! these arrays are used so that we are not double counting voxals.
       !print *, 'size of grid0: ', size(grids0%griddata)
       ! XXX: GFortran Logicals at (1) must be compared with .eqv. 
       !      instead of .eq.
-      !if (temp_status .eqv. .true.) then !outside grid, quit now
 c      write(6,*) "I AM in doall_confs."
-c      write(6,*) "temp_status is", temp_status
-      temp_status = atom_out_of_grids(conf, db2lig,
+      fails_og_check = atom_out_of_grids(conf, db2lig,
      &    allminlimits, allmaxlimits) !do outside grid stuff
-      if (temp_status .eqv. .true.) then !outside grid, quit now
-        confstat = OUTSIDEGRIDS !see status.h
-c       write(6,*) "temp_status is", temp_status
-        temp_status = conf_fails_symmetry_op(conf, db2lig, maxtyv,
+      fails_sym_check = conf_fails_symmetry_op(conf, db2lig, maxtyv,
      &      sra, srb) !do symmetry stuff
-      else if (temp_status .eqv. .true.) then !fails symmetry op, quit now
+      if (fails_og_check .eqv. .true.) then !outside grid, quit now
+        confstat = OUTSIDEGRIDS !see status.h
+      else if (fails_sym_check .eqv. .true.) then !fails symmetry op, quit now
         confstat = SYMMETRYFAIL !see status.h
       else
 c       write(6,*) "running calc_score_conf"

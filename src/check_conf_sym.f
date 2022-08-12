@@ -40,22 +40,28 @@ c returns .false. if all pass.
 
       real repulsion_ij, attraction_ij, energy_ij ! energy terms for each atom pair
 
-      rot_mat = transpose(reshape((/ 1, 0.019, 0, -0.019, 1, 0, 0, 0, 1 /), shape(rot_mat)))
-      transl_vec = (/ -2.238, 2.266, 4.747 /)
+      rot_mat = transpose(reshape((/ 
+     &  1, 0, 0, 
+     &  0, 1, 0, 
+     &  0, 0, 1 
+     &  /), shape(rot_mat)))
+      transl_vec = (/ 1.0, 1.0, 1.0 /)
 
-      energy_thresh = 1.0
+      energy_thresh = 10000000.0
 
       do tempcoord_j = db2lig%conf_coord(1, conf),
      &    db2lig%conf_coord(2, conf)
 
         tempatom_j = db2lig%coord_index(2, tempcoord_j)
         do count = 1, 3
-          xyz_j_pre_sym(count) = db2lig%transfm_coords(count, tempatom_j)
+          xyz_j_pre_sym(count) = db2lig%transfm_coords(count, 
+     &      tempatom_j)
         enddo
 
         !apply symmetry operation to atom
         do count = 1, 3
-          xyz_j_post_sym(count) = dot_product(xyz_j_pre_sym, rot_mat(count, :)) + transl_vec(count)
+          xyz_j_post_sym(count) = dot_product(xyz_j_pre_sym, 
+     &      rot_mat(count, :)) + transl_vec(count)
         enddo
 
         do tempcoord_i = db2lig%conf_coord(1, conf),
@@ -78,7 +84,8 @@ c returns .false. if all pass.
           !get euclidean distance between pre- and post-sym atoms
           dist_ij = 0.0
           do count = 1, 3
-            dist_ij = dist_ij + (xyz_i(count) - xyz_j_post_sym(count))**2
+            dist_ij = dist_ij + (xyz_i(count) 
+     &        - xyz_j_post_sym(count))**2
           enddo
           dist_ij = sqrt(dist_ij)
 
