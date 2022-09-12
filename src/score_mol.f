@@ -32,6 +32,7 @@ c constants, set in max.h and passed in
       integer, intent(in) :: maxatm !how many atoms max can be in a ligand
       integer, intent(in) :: maxatmpos !how many positions all ligand atoms can take
       integer, intent(in) :: maxtyv !how many vdw atom types there are
+      integer, intent(in) :: matchgoal !goal for number of matches generated minimum ge
 
       integer dock_status !see status.h for enumerated types
       integer setstart, setend !lets only certain sets (entire confs) be scored
@@ -54,6 +55,9 @@ c temporary variables declared here
 
       if (match%nmatch .gt. maxor) then !adjust down since not all rotations save
         match%nmatch = maxor
+      endif
+      if (match%nmatch .gt. options0%matchgoal) then
+        match%nmatch = options0%matchgoal
       endif
       do curmatch = 1, match%nmatch !copy rotmatch into rot, etc
         temp_status = NOMATCH
