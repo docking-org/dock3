@@ -89,8 +89,8 @@ c returns .false. if all pass.
           dist_ij = sqrt(dist_ij)
 
           !get r_thresh
-          r_0 = sqrt(cbrt(2*vdw_sqrt_a_ij/vdw_sqrt_b_ij))
-          r_thresh = r_0 / sqrt(cbrt(1+sqrt(1-sym_alpha)))
+          r_0 = sqrt((2*vdw_sqrt_a_ij/vdw_sqrt_b_ij)**(1.0/3.0))
+          r_thresh = r_0 / sqrt((1+sqrt(1-sym_alpha))**(1.0/3.0))
 
           !sym check
           if (dist_ij .lt. r_thresh) then !sym fail

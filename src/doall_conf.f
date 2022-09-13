@@ -101,8 +101,8 @@ c     ! these arrays are used so that we are not double counting voxals.
 c      write(6,*) "I AM in doall_confs."
       fails_og_check = atom_out_of_grids(conf, db2lig,
      &    allminlimits, allmaxlimits) !do outside grid stuff
-      fails_sym_check = conf_fails_symmetry_op(conf, db2lig, options0%sym_alpha,
-     &    maxtyv, sra, srb) !do symmetry stuff
+      fails_sym_check = conf_fails_symmetry_op(conf, db2lig, 
+     &    options0%sym_alpha, maxtyv, sra, srb) !do symmetry stuff
       if (fails_og_check .eqv. .true.) then !outside grid, quit now
         confstat = OUTSIDEGRIDS !see status.h
       else if (fails_sym_check .eqv. .true.) then !fails symmetry op, quit now
