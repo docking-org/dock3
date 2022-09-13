@@ -8,13 +8,14 @@ c checks pairwise AB Lennard Jones vdW interaction energies of every
 c pair of atoms in pre- and post-symmetry op confs.
 c returns .true. immediately if any pair is above the threshold energy.
 c returns .false. if all pass.
-      function conf_fails_symmetry_op(conf, db2lig,
+      function conf_fails_symmetry_op(conf, db2lig, sym_alpha,
      &    maxtyv, sra, srb) result(conf_out)
 
       use db2type
 
       integer, intent(in) :: conf
       type(db2), intent(in) :: db2lig !ligand information
+      real, intent(in) :: sym_alpha !control parameter for magnitude of LJ potential well (epsilon)
       integer, intent(in) :: maxtyv !how many vdw atom types there are
       real, intent(in) :: sra(maxtyv), srb(maxtyv) !square roots of vdw types
 
@@ -25,7 +26,9 @@ c returns .false. if all pass.
       real, dimension(3, 3) :: rot_mat !symmetry op rotation matrix
       real, dimension(3) :: transl_vec !symmetry op translation vector
 
-      real energy_thresh !max energy beyond which sym op is considered failed
+      real r_thresh !value of r below which sym check fails
+
+      real r_0 !value of r that minimizes LJ potential
 
       integer tempcoord_i, tempcoord_j, tempatom_i, tempatom_j
       integer count ! 1,2,3 (x,y,z)
@@ -38,16 +41,12 @@ c returns .false. if all pass.
 
       real dist_ij
 
-      real repulsion_ij, attraction_ij, energy_ij ! energy terms for each atom pair
-
       rot_mat = transpose(reshape((/ 
      &  1, 0.019, 0, 
      &  -0.019, 1, 0, 
      &  0, 0, 1 
      &  /), shape(rot_mat)))
       transl_vec = (/ -2.238, 2.266, 4.747 /)
-
-      energy_thresh = 0.0
 
       do tempcoord_j = db2lig%conf_coord(1, conf),
      &    db2lig%conf_coord(2, conf)
@@ -89,11 +88,12 @@ c returns .false. if all pass.
           enddo
           dist_ij = sqrt(dist_ij)
 
-          repulsion_ij = vdw_sqrt_a_ij / (dist_ij**12)
-          attraction_ij = vdw_sqrt_b_ij / (dist_ij**6)
-          energy_ij = repulsion_ij - attraction_ij
+          !get r_thresh
+          r_0 = sqrt(cbrt(2*vdw_sqrt_a_ij/vdw_sqrt_b_ij))
+          r_thresh = r_0 / sqrt(cbrt(1+sqrt(1-sym_alpha)))
 
-          if (energy_ij .ge. energy_thresh) then !sym fail
+          !sym check
+          if (dist_ij .lt. r_thresh) then !sym fail
             conf_out = .true. !short circuit out of loop
             return
           endif
