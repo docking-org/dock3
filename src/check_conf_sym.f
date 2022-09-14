@@ -95,6 +95,22 @@ c returns .false. if all pass.
           !sym check
           if (dist_ij .lt. r_thresh) then !sym fail
             conf_out = .true. !short circuit out of loop
+
+            write(6,*), "atom_i=", tempatom_i
+            write(6,*), "atom_j=", tempatom_j
+            write(6,*), "atom_i_vdw_type=", atom_vdwtype(tempatom_i)
+            write(6,*), "atom_j_vdw_type=", atom_vdwtype(tempatom_j)
+            write(6,*), "vdw_sqrt_a_ii=", vdw_sqrt_a_ii
+            write(6,*), "vdw_sqrt_b_ii=", vdw_sqrt_b_ii
+            write(6,*), "vdw_sqrt_a_jj=", vdw_sqrt_a_jj
+            write(6,*), "vdw_sqrt_b_jj=", vdw_sqrt_b_jj
+            write(6,*), "vdw_sqrt_a_ij=", vdw_sqrt_a_ij
+            write(6,*), "vdw_sqrt_b_ij=", vdw_sqrt_b_ij
+            write(6,*), "dist_ij=", dist_ij
+            write(6,*), "r_0=", r_0
+            write(6,*), "r_thresh=", r_thresh
+            write(6,*), "sym_fail=", conf_out
+
             return
           endif
         enddo
