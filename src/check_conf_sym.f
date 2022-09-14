@@ -98,8 +98,10 @@ c returns .false. if all pass.
 
             write(6,*), "atom_i=", tempatom_i
             write(6,*), "atom_j=", tempatom_j
-            write(6,*), "atom_i_vdw_type=", atom_vdwtype(tempatom_i)
-            write(6,*), "atom_j_vdw_type=", atom_vdwtype(tempatom_j)
+            write(6,*), "atom_i_vdw_type=",
+     &        db2lig%atom_vdwtype(tempatom_i)
+            write(6,*), "atom_j_vdw_type=",
+     &        db2lig%atom_vdwtype(tempatom_j)
             write(6,*), "vdw_sqrt_a_ii=", vdw_sqrt_a_ii
             write(6,*), "vdw_sqrt_b_ii=", vdw_sqrt_b_ii
             write(6,*), "vdw_sqrt_a_jj=", vdw_sqrt_a_jj
