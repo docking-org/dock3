@@ -42,9 +42,9 @@ c returns .false. if all pass.
       real dist_ij
 
       rot_mat = transpose(reshape((/ 
-     &  1, 0.019, 0, 
-     &  -0.019, 1, 0, 
-     &  0, 0, 1 
+     &  1., 0.019, 0.,
+     &  -0.019, 1., 0.,
+     &  0., 0., 1.
      &  /), shape(rot_mat)))
       transl_vec = (/ -2.238, 2.266, 4.747 /)
 
@@ -81,7 +81,7 @@ c returns .false. if all pass.
           vdw_sqrt_b_ij = vdw_sqrt_b_ii * vdw_sqrt_b_jj
 
           !get euclidean distance between pre- and post-sym atoms
-          dist_ij = 0.0
+          dist_ij = 0.
           do count = 1, 3
             dist_ij = dist_ij + (xyz_i(count) 
      &        - xyz_j_post_sym(count))**2
@@ -89,8 +89,8 @@ c returns .false. if all pass.
           dist_ij = sqrt(dist_ij)
 
           !get r_thresh
-          r_0 = sqrt((2*vdw_sqrt_a_ij/vdw_sqrt_b_ij)**(1.0/3.0))
-          r_thresh = r_0 / sqrt((1+sqrt(1-sym_alpha))**(1.0/3.0))
+          r_0 = (2.*vdw_sqrt_a_ij/vdw_sqrt_b_ij)**(1./6.)
+          r_thresh = r_0 / ((1.+sqrt(1.-sym_alpha))**(1./6.))
 
           !sym check
           if (dist_ij .lt. r_thresh) then !sym fail
