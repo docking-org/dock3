@@ -28,6 +28,7 @@ c and flexible receptor scoring
       use matchtype
       use doall_conf
       use filenums
+      use check_set_sym
 
 c constants, set in max.h and passed in
       integer, intent(in) :: maxor !the size of many arrays that store information about
@@ -287,7 +288,7 @@ c    &                ligscore%numscored,gistgridindex_cur_rec,
      &            (options0%check_strain .eqv. .false.)) then
 
                 !symmetry check
-                fails_sym_check = check_set_sym(tempset, db2lig,
+                fails_sym_check = set_fails_symmetry_op(tempset, db2lig,
      &              options0%sym_alpha, maxtyv, sra, srb)
                 if (fails_sym_check .eqv. .true.) then
                   set_status = SYMMETRYFAIL
