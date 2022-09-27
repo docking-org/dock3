@@ -96,6 +96,8 @@ c     just for debugging, jklyu, 2019.03.28
 
       logical logged_tconf, logged_oconf
 
+      logical fails_sym_check !bool for sym check
+
       maingrid = grids0%group_part(1, 1) !do the invariant or only grid first
 
 c     intialize to zero the lenth of the gist index list.  
@@ -282,7 +284,17 @@ c    &                ligscore%numscored,gistgridindex_cur_rec,
             if ((db2lig%set_broken(tempset) .eq. 0) .or. 
      &            (options0%check_clash .eqv. .false.)) then 
               if ((db2lig%set_above_strain(tempset) .eq. 0) .or.
-     &            (options0%check_strain .eqv. .false.)) then 
+     &            (options0%check_strain .eqv. .false.)) then
+
+                !symmetry check
+                fails_sym_check = check_set_sym(tempset, db2lig,
+     &              options0%sym_alpha, maxtyv, sra, srb)
+                if (fails_sym_check .eqv. .true.) then
+                  set_status = SYMMETRYFAIL
+                  dock_status = SYMMETRYFAIL ! this is so that if everything sym fails then it reports as a sym fail
+                  exit !break out of loop for this set
+                endif
+
                 set_status = ALLOKAY
                 do tempconfnum = 1, db2lig%set_conf_len(tempset)
                   tempconf = db2lig%set_conf(tempset, tempconfnum)
