@@ -9,15 +9,20 @@ c pair of atoms in pre- and post-symmetry op sets.
 c returns .true. immediately if any pair is above the threshold energy.
 c returns .false. if all pass.
       function set_fails_symmetry_op(set, db2lig, sym_alpha,
-     &    maxtyv, sra, srb) result(fails_check)
+     &    maxtyv, sra, srb, curmatch, match, maxor) result(fails_check)
 
       use db2type
+      use matchtype
+      use transfm_conf
 
       integer, intent(in) :: set
-      type(db2), intent(in) :: db2lig !ligand information
+      type(db2), intent(inout) :: db2lig !ligand information
       real, intent(in) :: sym_alpha !control parameter for magnitude of LJ potential well (epsilon)
       integer, intent(in) :: maxtyv !how many vdw atom types there are
       real, intent(in) :: sra(maxtyv), srb(maxtyv) !square roots of vdw types
+      integer, intent(in) :: curmatch !which match of trans/rots to do
+      type(matcht), intent(in) :: match
+      integer, intent(in) :: maxor !the size of many arrays that store information about orientations
 
       ! XXX: Doesn't play nice with GFortran (TS)
       !logical, intent(out) :: fails_check
@@ -33,7 +38,7 @@ c returns .false. if all pass.
       integer tempconfnum_i, tempconfnum_j
       integer tempconf_i, tempconf_j
       integer tempcoord_i, tempcoord_j, tempatom_i, tempatom_j
-      integer count ! 1,2,3 (x,y,z)
+      integer c ! 1,2,3 (x,y,z)
       real xyz_i(3), xyz_j_pre_sym(3), xyz_j_post_sym(3) !location for each atom, pre- & post-sym
       real vdw_sqrt_a !vdW square root A for each atom pair
       real vdw_sqrt_b !vdW square root B for each atom pair
@@ -50,6 +55,14 @@ c returns .false. if all pass.
      &  /), shape(rot_mat)))
       transl_vec = (/ -2.238, 2.266, 4.747 /)
 
+      ! this is apparently necessary in order to get symmetry filter to work ???
+      do tempconfnum_j = 1, db2lig%set_conf_len(set)
+        tempconf_j = db2lig%set_conf(set, tempconfnum_j)
+        call run_transfm_conf(tempconf_j, curmatch, db2lig,
+     &      match, maxor)     !match-picked transformation
+      enddo
+
+
       do tempconfnum_j = 1, db2lig%set_conf_len(set)
         tempconf_j = db2lig%set_conf(set, tempconfnum_j)
 
@@ -57,16 +70,22 @@ c returns .false. if all pass.
      &      db2lig%conf_coord(2, tempconf_j)
 
           tempatom_j = db2lig%coord_index(2, tempcoord_j)
-          do count = 1, 3
-            xyz_j_pre_sym(count) = db2lig%transfm_coords(count,
+          do c = 1, 3
+            xyz_j_pre_sym(c) = db2lig%transfm_coords(c,
      &          tempatom_j)
           enddo
 
           !apply symmetry operation to atom
-          do count = 1, 3
-            xyz_j_post_sym(count) = dot_product(xyz_j_pre_sym,
-     &          rot_mat(count, :)) + transl_vec(count)
+          do c = 1, 3
+            xyz_j_post_sym(c) = dot_product(xyz_j_pre_sym,
+     &          rot_mat(c, :)) + transl_vec(c)
           enddo
+
+          write(6,*) "tempconf_j=", tempconf_j
+          write(6,*) "tempatom_j=", tempatom_j
+          write(6,*) "xyz_j_pre_sym=", xyz_j_pre_sym
+          write(6,*) "xyz_j_post_sym=", xyz_j_post_sym
+          write(6,*) "atom_vdwtype=", db2lig%atom_vdwtype(tempatom_j)
 
           do tempconfnum_i = 1, db2lig%set_conf_len(set)
             tempconf_i = db2lig%set_conf(set, tempconfnum_i)
@@ -75,8 +94,8 @@ c returns .false. if all pass.
      &          db2lig%conf_coord(2, tempconf_i)
 
               tempatom_i = db2lig%coord_index(2, tempcoord_i)
-              do count = 1, 3
-                xyz_i(count) = db2lig%transfm_coords(count, tempatom_i)
+              do c = 1, 3
+                xyz_i(c) = db2lig%transfm_coords(c, tempatom_i)
               enddo
 
               vdw_sqrt_a_ii = sra(db2lig%atom_vdwtype(tempatom_i))
@@ -90,9 +109,8 @@ c returns .false. if all pass.
 
               !get euclidean distance between pre- and post-sym atoms
               dist_ij = 0.
-              do count = 1, 3
-                dist_ij = dist_ij + (xyz_i(count)
-     &              - xyz_j_post_sym(count))**2
+              do c = 1, 3
+                dist_ij = dist_ij+((xyz_i(c)-xyz_j_post_sym(c))**2)
               enddo
               dist_ij = sqrt(dist_ij)
 
@@ -101,15 +119,57 @@ c returns .false. if all pass.
               dist_thresh = dist_0 / ((1.+sqrt(1.-sym_alpha))**(1./6.))
 
               !sym check
-              if (dist_ij .lt. dist_thresh) then !sym fail
+              if (dist_ij .lt. sym_alpha) then
+              !if (dist_ij .lt. dist_thresh) then !sym fail
+              !dist_thresh = (vdw_sqrt_a_ij/(dist_ij**12))-
+     &        !    (vdw_sqrt_b_ij/(dist_ij**6))
+              if (dist_thresh .ge. sym_alpha) then !sym fail
                 fails_check = .true. !short circuit out of loop
+c                write(6,*) "set=", set
+c                write(6,*) "tempconf_i=", tempconf_i
+c                write(6,*) "tempconf_j=", tempconf_j
+c                write(6,*) "sym_alpha=", sym_alpha
+c                write(6,*) "dist_0=", dist_0
+c                write(6,*) "dist_thresh=", dist_thresh
+c                write(6,*) "dist_ij=", dist_ij
+c                write(6,*) "xyz_i=", xyz_i
+c                write(6,*) "xyz_j_pre_sym=", xyz_j_pre_sym
+c                write(6,*) "xyz_j_post_sym=", xyz_j_post_sym
+c                write(6,*) "vdw_sqrt_a_ij=", vdw_sqrt_a_ij
+c                write(6,*) "vdw_sqrt_b_ij=", vdw_sqrt_b_ij
+c                write(6,*) "vdw_sqrt_a_ii=", vdw_sqrt_a_ii
+c                write(6,*) "vdw_sqrt_a_jj=", vdw_sqrt_a_jj
+c                write(6,*) "vdw_sqrt_b_ii=", vdw_sqrt_b_ii
+c                write(6,*) "vdw_sqrt_b_jj=", vdw_sqrt_b_jj
                 return
               endif
             enddo
           enddo
         enddo
       enddo
+
       fails_check = .false. !all atom pairs checked and are okay
+c
+c      do tempconfnum_i = 1, db2lig%set_conf_len(set)
+c        tempconf_i = db2lig%set_conf(set, tempconfnum_i)
+c
+c        do tempcoord_i = db2lig%conf_coord(1, tempconf_i),
+c     &      db2lig%conf_coord(2, tempconf_i)
+c
+c          tempatom_i = db2lig%coord_index(2, tempcoord_i)
+c          do c = 1, 3
+c            xyz_i(c) = db2lig%transfm_coords(c, tempatom_i)
+c          enddo
+c
+c          write(6,*) "passing set,match,conf,atom", set, curmatch,
+c     &        tempconf_i, tempatom_i
+c          write(6,*) "transfm_coords=", db2lig%transfm_coords(:,
+c     &        tempatom_i)
+c          write(6,*) "xyz_i=", xyz_i
+c          write(6,*) "vdwtype=", db2lig%atom_vdwtype(tempatom_i)
+c        enddo
+c      enddo
+c
       return
       end function set_fails_symmetry_op
 

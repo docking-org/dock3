@@ -219,7 +219,6 @@ c    &              db2lig%conf_conection(tempconf),
 c    &          lengistgi(db2lig%conf_conection(tempconf),
      &          lengistgi(oriconf,
      &              maingrid))
-
           enddo
           if (options0%flexible_receptor) then !may want to score more
             do loopconf = 1, db2lig%total_confs !do all other confs
@@ -286,71 +285,71 @@ c    &                ligscore%numscored,gistgridindex_cur_rec,
      &            (options0%check_clash .eqv. .false.)) then 
               if ((db2lig%set_above_strain(tempset) .eq. 0) .or.
      &            (options0%check_strain .eqv. .false.)) then
-
                 !symmetry check
-                fails_sym_check = set_fails_symmetry_op(tempset, db2lig,
-     &              options0%sym_alpha, maxtyv, sra, srb)
+                fails_sym_check = set_fails_symmetry_op(tempset,
+     &              db2lig, options0%sym_alpha, maxtyv, sra, srb,
+     &              current_match, match, maxor)
                 if (fails_sym_check .eqv. .true.) then
                   set_status = SYMMETRYFAIL
                   dock_status = SYMMETRYFAIL ! this is so that if everything sym fails then it reports as a sym fail
-                  exit !break out of loop for this set
+                else
+                  set_status = ALLOKAY
+                  do tempconfnum = 1, db2lig%set_conf_len(tempset)
+                    tempconf = db2lig%set_conf(tempset, tempconfnum)
+                    !build on the fly if necessary
+                    if (conf_status(tempconf, flexgrid) .eq.
+     &                  NOTCHECKED) then !if it hasn't been checked already
+                      !gistgridindex_cur_rec = gistgridindex(:,flexgrid)
+                      conf_status(tempconf, flexgrid) = run_conf(
+     &                    tempconf, current_match,
+     &                    db2lig, options0, grids0, flexgrid,
+     &                    vdwmap0, phimap0, recdes0, ligdes0, gist0,
+     &                    solvmap0, rec_des_r0, match,
+     &                    confvs(tempconf, flexgrid),
+     &                    confes(tempconf, flexgrid),
+     &                    confgi(tempconf, flexgrid),
+     &                    confas(tempconf, flexgrid),
+     &                    confps(tempconf, flexgrid),
+     &                    confds(tempconf, flexgrid),
+     &                    confrd(tempconf, flexgrid),
+     &                    confhs(tempconf, flexgrid),
+     &                    allminlimits, allmaxlimits,
+     &                    sra, srb,
+     &                    maxor, maxconfs, maxatm, maxatmpos, maxtyv,
+c    &                    ligscore%numscored,gistgridindex_cur_rec,
+     &                    ligscore%numscored,gistgridindex(:,tempconf,
+     &                        flexgrid),
+     &                    lengistgi(tempconf,flexgrid),
+     &                    gistgridindex(:,
+     &                        db2lig%conf_conection(tempconf),
+     &                        flexgrid),
+     &                    lengistgi(db2lig%conf_conection(tempconf),
+     &                        flexgrid))
+                    endif
+
+                    if (conf_status(tempconf, flexgrid) .ne.
+     &                  ALLOKAY) then
+                      set_status = conf_status(tempconf, flexgrid)
+                      exit !break out of loop for this set
+                    endif
+                    setvs(tempset, flexgrid) = setvs(tempset, flexgrid)
+     &                  + confvs(tempconf, flexgrid)
+                    setes(tempset, flexgrid) = setes(tempset, flexgrid)
+     &                  + confes(tempconf, flexgrid)
+                    setgi(tempset, flexgrid) = setgi(tempset, flexgrid)
+     &                  + confgi(tempconf, flexgrid)
+                    setps(tempset, flexgrid) = setps(tempset, flexgrid)
+     &                  + confps(tempconf, flexgrid)
+                    setas(tempset, flexgrid) = setas(tempset, flexgrid)
+     &                  + confas(tempconf, flexgrid)
+                    setds(tempset, flexgrid) = setds(tempset, flexgrid)
+     &                  + confds(tempconf, flexgrid)
+                    setrd(tempset, flexgrid) = setrd(tempset, flexgrid)
+     &                  + confrd(tempconf, flexgrid)
+                    seths(tempset, flexgrid) = seths(tempset, flexgrid)
+     &                  + confhs(tempconf, flexgrid)
+                  enddo
                 endif
-
-                set_status = ALLOKAY
-                do tempconfnum = 1, db2lig%set_conf_len(tempset)
-                  tempconf = db2lig%set_conf(tempset, tempconfnum)
-                  !build on the fly if necessary
-                  if (conf_status(tempconf, flexgrid) .eq. 
-     &                NOTCHECKED) then !if it hasn't been checked already
-                    !gistgridindex_cur_rec = gistgridindex(:,flexgrid)
-                    conf_status(tempconf, flexgrid) = run_conf(
-     &                  tempconf, current_match,
-     &                  db2lig, options0, grids0, flexgrid,
-     &                  vdwmap0, phimap0, recdes0, ligdes0, gist0,
-     &                  solvmap0, rec_des_r0, match,
-     &                  confvs(tempconf, flexgrid), 
-     &                  confes(tempconf, flexgrid), 
-     &                  confgi(tempconf, flexgrid), 
-     &                  confas(tempconf, flexgrid), 
-     &                  confps(tempconf, flexgrid), 
-     &                  confds(tempconf, flexgrid),
-     &                  confrd(tempconf, flexgrid),
-     &                  confhs(tempconf, flexgrid),
-     &                  allminlimits, allmaxlimits,
-     &                  sra, srb, 
-     &                  maxor, maxconfs, maxatm, maxatmpos, maxtyv, 
-c    &                  ligscore%numscored,gistgridindex_cur_rec,
-     &                  ligscore%numscored,gistgridindex(:,tempconf,
-     &                      flexgrid),
-     &                  lengistgi(tempconf,flexgrid),
-     &                  gistgridindex(:,
-     &                      db2lig%conf_conection(tempconf),
-     &                      flexgrid),
-     &                  lengistgi(db2lig%conf_conection(tempconf),
-     &                      flexgrid))
-                  endif             
-
-                  if (conf_status(tempconf, flexgrid) .ne. ALLOKAY) then
-                    set_status = conf_status(tempconf, flexgrid)
-                    exit !break out of loop for this set
-                  endif
-                  setvs(tempset, flexgrid) = setvs(tempset, flexgrid) + 
-     &                confvs(tempconf, flexgrid)
-                  setes(tempset, flexgrid) = setes(tempset, flexgrid) + 
-     &                confes(tempconf, flexgrid)
-                  setgi(tempset, flexgrid) = setgi(tempset, flexgrid) + 
-     &                confgi(tempconf, flexgrid)
-                  setps(tempset, flexgrid) = setps(tempset, flexgrid) + 
-     &                confps(tempconf, flexgrid)
-                  setas(tempset, flexgrid) = setas(tempset, flexgrid) +
-     &                confas(tempconf, flexgrid)
-                  setds(tempset, flexgrid) = setds(tempset, flexgrid) + 
-     &                confds(tempconf, flexgrid)
-                  setrd(tempset, flexgrid) = setrd(tempset, flexgrid) + 
-     &                confrd(tempconf, flexgrid)
-                  seths(tempset, flexgrid) = seths(tempset, flexgrid) + 
-     &                confhs(tempconf, flexgrid)
-                enddo
               else !above strain
                 set_status = STRAIN
                 dock_status = STRAIN
@@ -409,7 +408,7 @@ c    &                  ligscore%numscored,gistgridindex_cur_rec,
             wholescore(tempset, temp_combo_num) = 0.
             do flexgrid = 1, grids0%group_len
               if (goodset(tempset, temp_combo(flexgrid))) then
-                wholevs(tempset, temp_combo_num) = 
+                wholevs(tempset, temp_combo_num) =
      &              wholevs(tempset, temp_combo_num) + 
      &              setvs(tempset, temp_combo(flexgrid))
                 wholees(tempset, temp_combo_num) = 
@@ -446,10 +445,8 @@ c    &                  ligscore%numscored,gistgridindex_cur_rec,
             enddo
             if (goodwhole) then !don't save if not good
               onegood = .true. ! there is at least one that is good. 
-
               !all logic about whether or not to save (if score good enough,
               ! etc.) is in the functions called here
-
               !if dockovalent supply the ligands coords to save
                if (options0%dockovalent .eqv. .true.) then
                   do tempconfnum = 1, db2lig%set_conf_len(tempset)
@@ -511,7 +508,6 @@ c     &           0.00, 0.00,
 c     &           db2lig%atom_name(atomcount), ""
 c              enddo
 c              write(6,"(A6)") "ENDMDL"
-
 c             write(6,*) tempset, db2lig%set_max_strain(tempset),
 c    &                   db2lig%set_total_strain(tempset) 
               call save_set_score(ligscore, current_match, tempset, 
@@ -559,6 +555,4 @@ c     &              wholers(tempset, temp_combo_num),
       endif
       return
       end subroutine calc_score_sets
-
       end module score_sets
-
