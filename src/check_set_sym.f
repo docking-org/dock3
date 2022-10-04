@@ -123,7 +123,7 @@ c returns .false. if all pass.
               !if (dist_ij .lt. dist_thresh) then !sym fail
               !dist_thresh = (vdw_sqrt_a_ij/(dist_ij**12))-
      &        !    (vdw_sqrt_b_ij/(dist_ij**6))
-              if (dist_thresh .ge. sym_alpha) then !sym fail
+              !if (dist_thresh .ge. sym_alpha) then !sym fail
                 fails_check = .true. !short circuit out of loop
 c                write(6,*) "set=", set
 c                write(6,*) "tempconf_i=", tempconf_i
