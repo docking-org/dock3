@@ -132,7 +132,7 @@ c returns .false. if all pass.
 
               !sym check
               if (dist_ij .lt. dist_thresh) then  !use for constraint #1 or #3
-              ! if (lj_pot > energy_thresh) then  !use for constraint #2 only
+              !if (lj_pot .gt. energy_thresh) then  !use for constraint #2 only
                 fails_check = .true. !short circuit out of loop
 c                write(6,*) "set=", set
 c                write(6,*) "tempconf_i=", tempconf_i
