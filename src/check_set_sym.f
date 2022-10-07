@@ -115,12 +115,11 @@ c returns .false. if all pass.
               vdw_sqrt_a_ij = vdw_sqrt_a_ii * vdw_sqrt_a_jj
               vdw_sqrt_b_ij = vdw_sqrt_b_ii * vdw_sqrt_b_jj
 
-              !get euclidean distance between pre- and post-sym atoms
+              !get squared euclidean distance between pre- and post-sym atoms
               dist_ij = 0.
               do c = 1, 3
                 dist_ij = dist_ij+((xyz_i(c)-xyz_j_post_sym(c))**2)
               enddo
-              dist_ij = sqrt(dist_ij)
 
               !the way to get lj_pot in case of constraint #2 only
               !lj_pot = (vdw_sqrt_a_ij/(dist_ij**12))-
@@ -128,7 +127,8 @@ c returns .false. if all pass.
 
               !the way to get dist_thresh in case of constraint #3 only (see above for #1)
               !dist_0 = (2.*vdw_sqrt_a_ij/vdw_sqrt_b_ij)**(1./6.)
-              !dist_thresh = dist_0 / ((1.+sqrt(1.-sym_alpha))**(1./6.))
+              !dist_thresh = dist_0/((1.+sqrt(1.-sym_alpha))**(1./6.))
+              !dist_thresh = dist_thresh**2  !get squared distance
 
               !sym check
               if (dist_ij .lt. dist_thresh) then  !use for constraint #1 or #3
