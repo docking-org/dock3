@@ -653,9 +653,9 @@ c     SIMPLEX MINIMIZATION
         if (nf .lt. 1) goto 940
         read (args, *) options0%iseed
 c symmetry parameters
-      else if (keywrd .eq. 'sym_alpha') then
+      else if (keywrd .eq. 'sym_thresh') then
         if (nf .lt. 1) goto 940
-        read(args, *) options0%sym_alpha
+        read(args, *) options0%sym_thresh
 c start of deprecated keywords
       else if (keywrd .eq. 'molecules_maximum') then
         goto 880 ! deprecated

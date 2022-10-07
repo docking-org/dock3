@@ -8,7 +8,7 @@ c checks pairwise AB Lennard Jones vdW interaction energies of every
 c pair of atoms in pre- and post-symmetry op sets.
 c returns .true. immediately if any pair is above the threshold energy.
 c returns .false. if all pass.
-      function set_fails_symmetry_op(set, db2lig, sym_alpha,
+      function set_fails_symmetry_op(set, db2lig, sym_thresh,
      &    maxtyv, sra, srb, curmatch, match, maxor) result(fails_check)
 
       use db2type
@@ -17,7 +17,7 @@ c returns .false. if all pass.
 
       integer, intent(in) :: set
       type(db2), intent(inout) :: db2lig !ligand information
-      real, intent(in) :: sym_alpha !control parameter for magnitude of LJ potential well (epsilon)
+      real, intent(in) :: sym_thresh !threshold provided by user in INDOCK
       integer, intent(in) :: maxtyv !how many vdw atom types there are
       real, intent(in) :: sra(maxtyv), srb(maxtyv) !square roots of vdw types
       integer, intent(in) :: curmatch !which match of trans/rots to do
@@ -65,10 +65,10 @@ c returns .false. if all pass.
       enddo
 
       !the way to get dist_thresh in case of constraint #1 only (see below for #3)
-      dist_thresh = sym_alpha**2  ! use square of specified distance cutoff to improve efficiency
+      dist_thresh = sym_thresh**2  ! use square of specified distance cutoff to improve efficiency
 
       !the way to get energy_thresh in case of constraint #2 only
-      !energy_thresh = sym_alpha
+      !energy_thresh = sym_thresh
 
       !
       do tempconfnum_j = 1, db2lig%set_conf_len(set)
@@ -127,7 +127,7 @@ c returns .false. if all pass.
 
               !the way to get dist_thresh in case of constraint #3 only (see above for #1)
               !dist_0 = (2.*vdw_sqrt_a_ij/vdw_sqrt_b_ij)**(1./6.)
-              !dist_thresh = dist_0/((1.+sqrt(1.-sym_alpha))**(1./6.))
+              !dist_thresh = dist_0/((1.+sqrt(1.-sym_thresh))**(1./6.))
               !dist_thresh = dist_thresh**2  !get squared distance
 
               !sym check
@@ -137,7 +137,7 @@ c returns .false. if all pass.
 c                write(6,*) "set=", set
 c                write(6,*) "tempconf_i=", tempconf_i
 c                write(6,*) "tempconf_j=", tempconf_j
-c                write(6,*) "sym_alpha=", sym_alpha
+c                write(6,*) "sym_thresh=", sym_thresh
 c                write(6,*) "dist_0=", dist_0
 c                write(6,*) "dist_thresh=", dist_thresh
 c                write(6,*) "dist_ij=", dist_ij

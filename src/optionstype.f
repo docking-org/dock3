@@ -144,7 +144,7 @@ c       logical :: check_clash ! internal distance clashes will be checked and f
         integer :: k_clusters ! number of spheres clusters to read in [default 1]
 
 c       symmetry options
-        real :: sym_alpha !control parameter (the fraction of LJ potential well that indicates sym fail)
+        real :: sym_thresh !control parameter (the fraction of LJ potential well that indicates sym fail)
 
 
       end type options

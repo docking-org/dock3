@@ -287,7 +287,7 @@ c    &                ligscore%numscored,gistgridindex_cur_rec,
      &            (options0%check_strain .eqv. .false.)) then
                 !symmetry check
                 fails_sym_check = set_fails_symmetry_op(tempset,
-     &              db2lig, options0%sym_alpha, maxtyv, sra, srb,
+     &              db2lig, options0%sym_thresh, maxtyv, sra, srb,
      &              current_match, match, maxor)
                 if (fails_sym_check .eqv. .true.) then
                   set_status = SYMMETRYFAIL
