@@ -31,7 +31,8 @@ c returns .false. if all pass.
       real, dimension(3, 3) :: rot_mat !symmetry op rotation matrix
       real, dimension(3) :: transl_vec !symmetry op translation vector
 
-      real dist_thresh !distance below which sym check fails
+      real dist_thresh !distance below which constraint fails; needed for constraint #1 or #3
+      !real energy_thresh !energy above which constraint fails; needed for constraint #2 only
 
       real dist_0 !distance that minimizes LJ potential
 
@@ -47,6 +48,7 @@ c returns .false. if all pass.
       real vdw_sqrt_a_ij, vdw_sqrt_b_ij
 
       real dist_ij
+      !real lj_pot  !lennard-jones potential; needed for constraint #2 only
 
       rot_mat = transpose(reshape((/ 
      &  1., 0.019, 0.,
@@ -62,7 +64,13 @@ c returns .false. if all pass.
      &      match, maxor)     !match-picked transformation
       enddo
 
+      !the way to get dist_thresh in case of constraint #1 only (see below for #3)
+      dist_thresh = sym_alpha**2  ! use square of specified distance cutoff to improve efficiency
 
+      !the way to get energy_thresh in case of constraint #2 only
+      !energy_thresh = sym_alpha
+
+      !
       do tempconfnum_j = 1, db2lig%set_conf_len(set)
         tempconf_j = db2lig%set_conf(set, tempconfnum_j)
 
@@ -114,16 +122,17 @@ c returns .false. if all pass.
               enddo
               dist_ij = sqrt(dist_ij)
 
-              !get dist_thresh
-              dist_0 = (2.*vdw_sqrt_a_ij/vdw_sqrt_b_ij)**(1./6.)
-              dist_thresh = dist_0 / ((1.+sqrt(1.-sym_alpha))**(1./6.))
+              !the way to get lj_pot in case of constraint #2 only
+              !lj_pot = (vdw_sqrt_a_ij/(dist_ij**12))-
+     &        !    (vdw_sqrt_b_ij/(dist_ij**6))
+
+              !the way to get dist_thresh in case of constraint #3 only (see above for #1)
+              !dist_0 = (2.*vdw_sqrt_a_ij/vdw_sqrt_b_ij)**(1./6.)
+              !dist_thresh = dist_0 / ((1.+sqrt(1.-sym_alpha))**(1./6.))
 
               !sym check
-              if (dist_ij .lt. sym_alpha) then
-              !if (dist_ij .lt. dist_thresh) then !sym fail
-              !dist_thresh = (vdw_sqrt_a_ij/(dist_ij**12))-
-     &        !    (vdw_sqrt_b_ij/(dist_ij**6))
-              !if (dist_thresh .ge. sym_alpha) then !sym fail
+              if (dist_ij .lt. dist_thresh) then  !use for constraint #1 or #3
+              ! if (lj_pot > energy_thresh) then  !use for constraint #2 only
                 fails_check = .true. !short circuit out of loop
 c                write(6,*) "set=", set
 c                write(6,*) "tempconf_i=", tempconf_i
