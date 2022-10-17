@@ -400,12 +400,12 @@ c    &                    ligscore%numscored,gistgridindex_cur_rec,
               setscore(tempset, flexgrid) = setvs(tempset, flexgrid) 
      &            + setes(tempset, flexgrid)
      &            + setgi(tempset, flexgrid)
-     &            + setps(tempset, flexgrid) + setas(tempset, flexgrid) 
+     &            + setps(tempset, flexgrid) + setas(tempset, flexgrid)
      &            + db2lig%set_energy(tempset) 
      &            + setds(tempset, flexgrid)
      &            + setrd(tempset, flexgrid)
      &            + seths(tempset, flexgrid)
-     &            + set_sym_lj
+     &            + set_sym_lj(tempset, flexgrid)
      &            + options0%rec_energy(flexgrid)
             endif
           enddo      
@@ -582,3 +582,4 @@ c     &              wholers(tempset, temp_combo_num),
       return
       end subroutine calc_score_sets
       end module score_sets
+
