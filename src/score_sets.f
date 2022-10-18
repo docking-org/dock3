@@ -99,7 +99,7 @@ c     just for debugging, jklyu, 2019.03.28
 
       logical fails_sym_check !bool for sym check
 
-      real symm_mate_lj
+      real sym_mate_lj
 
       real, dimension(maxsets, options0%total_receptors) :: set_sym_lj
       real, dimension(maxsets,
@@ -303,7 +303,7 @@ c     &                NOTCHECKED) then !if it hasn't been checked already
      &                current_match, db2lig, match, maxor) !match-picked transformation
 c                  endif
                 enddo
-                fails_sym_check = set_fails_symmetry_op(symm_mate_lj,
+                fails_sym_check = set_fails_symmetry_op(sym_mate_lj,
      &              tempset, db2lig, options0%sym_thresh, maxtyv, sra,
      &              srb, current_match, match, maxor)
                 if (fails_sym_check .eqv. .true.) then
@@ -311,10 +311,6 @@ c                  endif
                   dock_status = SYMMETRYFAIL !this is so that if everything sym fails then it reports as a sym fail
                 else
                   set_status = ALLOKAY
-
-                  ! set symmetric mate LJ potential for set since it was calculated in set_fails_symmetry_op()
-                  set_sym_lj(tempset, flexgrid) = symm_mate_lj
-
                   do tempconfnum = 1, db2lig%set_conf_len(tempset)
                     tempconf = db2lig%set_conf(tempset, tempconfnum)
                     !build on the fly if necessary
@@ -400,6 +396,7 @@ c    &                    ligscore%numscored,gistgridindex_cur_rec,
      &            setrd(tempset, flexgrid)
               seths(tempset, flexgrid) = options0%rhscale * 
      &            seths(tempset, flexgrid)
+              set_sym_lj(tempset, flexgrid) = sym_mate_lj
               setscore(tempset, flexgrid) = setvs(tempset, flexgrid) 
      &            + setes(tempset, flexgrid)
      &            + setgi(tempset, flexgrid)
@@ -408,6 +405,7 @@ c    &                    ligscore%numscored,gistgridindex_cur_rec,
      &            + setds(tempset, flexgrid)
      &            + setrd(tempset, flexgrid)
      &            + seths(tempset, flexgrid)
+     &            + set_sym_lj
      &            + options0%rec_energy(flexgrid)
             endif
           enddo      
@@ -456,15 +454,14 @@ c    &                    ligscore%numscored,gistgridindex_cur_rec,
      &              wholehs(tempset, temp_combo_num) + 
      &              seths(tempset, temp_combo(flexgrid))
                 wholers(tempset, temp_combo_num) = 
-     &              wholers(tempset, temp_combo_num) + 
+     &              wholers(tempset, temp_combo_num) +
      &              options0%rec_energy(temp_combo(flexgrid)) !note difference!!
-                wholescore(tempset, temp_combo_num) = 
-     &              wholescore(tempset, temp_combo_num) + 
-     &              setscore(tempset, temp_combo(flexgrid))
-                !add sym LJ as well
                 whole_sym_lj(tempset, temp_combo_num) =
      &              whole_sym_lj(tempset, temp_combo_num) +
      &              set_sym_lj(tempset, temp_combo(flexgrid))
+                wholescore(tempset, temp_combo_num) = 
+     &              wholescore(tempset, temp_combo_num) + 
+     &              setscore(tempset, temp_combo(flexgrid))
               else
                 goodwhole = .false.
                 exit !break out, no need to do more
