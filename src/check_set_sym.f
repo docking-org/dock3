@@ -94,11 +94,11 @@ c      enddo
      &          rot_mat(c, :)) + transl_vec(c)
           enddo
 
-          write(6,*) "tempconf_j=", tempconf_j
-          write(6,*) "tempatom_j=", tempatom_j
-          write(6,*) "xyz_j_pre_sym=", xyz_j_pre_sym
-          write(6,*) "xyz_j_post_sym=", xyz_j_post_sym
-          write(6,*) "atom_vdwtype=", db2lig%atom_vdwtype(tempatom_j)
+c          write(6,*) "tempconf_j=", tempconf_j
+c          write(6,*) "tempatom_j=", tempatom_j
+c          write(6,*) "xyz_j_pre_sym=", xyz_j_pre_sym
+c          write(6,*) "xyz_j_post_sym=", xyz_j_post_sym
+c          write(6,*) "atom_vdwtype=", db2lig%atom_vdwtype(tempatom_j)
 
           do tempconfnum_i = 1, db2lig%set_conf_len(set)
             tempconf_i = db2lig%set_conf(set, tempconfnum_i)
