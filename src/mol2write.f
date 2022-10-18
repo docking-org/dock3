@@ -125,7 +125,7 @@ c       call doflush(6)
        call gzwrite(fdmol, molbuf, istat)
        write(molbuf, MOL2A) 'Long Name', db2lig%molname
        call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2A) 'FlexRecCode', ligscore%pose_reccode(count1)
+       write(molbuf, MOL2A) 'FlexRecCode',ligscore%pose_reccode(count1)
        call gzwrite(fdmol, molbuf, istat)
        write(molbuf, MOL2I) 'Number', lignumber
        call gzwrite(fdmol, molbuf, istat)
@@ -181,6 +181,9 @@ c       write(molbuf, MOL2F) 'Receptor Energy', ligscore%pose_rs(count1)
        call gzwrite(fdmol, molbuf, istat)
        write(molbuf, MOL2F) 'Receptor Hydrophobic', 
      &    ligscore%pose_hs(count1)
+       call gzwrite(fdmol, molbuf, istat)
+       write(molbuf, MOL2F) 'Symmetry Mate LJ',
+     &     ligscore%pose_sym_lj(count1)
        call gzwrite(fdmol, molbuf, istat)
        write(molbuf, MOL2F) 'Total Energy', ligscore%pose_score(count1)
        call gzwrite(fdmol, molbuf, istat)

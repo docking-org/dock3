@@ -65,7 +65,7 @@
       integer :: temp_combo_num
       character (len=255) :: reccode
       real :: setvs, setes,setgi, setas, setrs, setrd,
-     &       setps, setds, seths, setscore !scores (whole position)
+     &       setps, setds, seths, setscore, set_sym_lj !scores (whole position)
       real, intent(in), dimension(3) :: allminlimits, allmaxlimits !grid limits in xyz
       character (len=255) :: min_info
 
@@ -92,6 +92,7 @@ c      write(6,*), "best_energy before monte carlo = ",best_energy
       setrd = 0.0
       setds = 0.0
       seths = 0.0
+      set_sym_lj = 0.0
       setscore = 0.0
       min_info = 'YES'
 
@@ -154,6 +155,7 @@ c     &            setds,
      &        setrd, ! inconsistent location, fix in future
      &        seths,
      &        setscore,
+     &        set_sym_lj,
      &        ligscore%pose_reccode(count1),
      &        ligscore%flexnumsave(count1),
      &        ligscore%savedcount,

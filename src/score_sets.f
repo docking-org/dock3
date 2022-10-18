@@ -99,6 +99,12 @@ c     just for debugging, jklyu, 2019.03.28
 
       logical fails_sym_check !bool for sym check
 
+      real symm_mate_lj
+
+      real, dimension(maxsets, options0%total_receptors) :: set_sym_lj
+      real, dimension(maxsets,
+     &    grids0%total_combinations) :: whole_sym_lj
+
       maingrid = grids0%group_part(1, 1) !do the invariant or only grid first
 
 c     intialize to zero the lenth of the gist index list.  
@@ -280,6 +286,8 @@ c    &                ligscore%numscored,gistgridindex_cur_rec,
             setds(tempset, flexgrid) = 0.
             setrd(tempset, flexgrid) = 0.
             seths(tempset, flexgrid) = 0.
+            !add symmetry mate LJ potential for each set
+            set_sym_lj(tempset, flexgrid) = 0.
             !broken/clashed check on next line, if necessary
             if ((db2lig%set_broken(tempset) .eq. 0) .or. 
      &            (options0%check_clash .eqv. .false.)) then 
@@ -287,23 +295,26 @@ c    &                ligscore%numscored,gistgridindex_cur_rec,
      &            (options0%check_strain .eqv. .false.)) then
                 !symmetry check
                 do tempconfnum = 1, db2lig%set_conf_len(tempset)
-                    tempconf = db2lig%set_conf(tempset, tempconfnum)
-                    !this is apparently necessary otherwise some sets have untransformed coords
-                    if (conf_status(tempconf, flexgrid) .eq.
-     &                  NOTCHECKED) then !if it hasn't been checked already
-                      do tempconfnum_j = 1, db2lig%set_conf_len(set)
-                        tempconf_j = db2lig%set_conf(set,tempconfnum_j)
-                        call run_transfm_conf(tempconf_j, curmatch,
-     &                      db2lig, match, maxor)  !match-picked transformation
-                      enddo
-                fails_sym_check = set_fails_symmetry_op(tempset,
-     &              db2lig, options0%sym_thresh, maxtyv, sra, srb,
-     &              current_match, match, maxor)
+                  tempconf = db2lig%set_conf(tempset, tempconfnum)
+                  !this is apparently necessary otherwise some sets have untransformed coords
+c                  if (conf_status(tempconf, flexgrid) .eq.
+c     &                NOTCHECKED) then !if it hasn't been checked already
+                  call run_transfm_conf(tempconf,
+     &                current_match, db2lig, match, maxor) !match-picked transformation
+c                  endif
+                enddo
+                fails_sym_check = set_fails_symmetry_op(symm_mate_lj,
+     &              tempset, db2lig, options0%sym_thresh, maxtyv, sra,
+     &              srb, current_match, match, maxor)
                 if (fails_sym_check .eqv. .true.) then
                   set_status = SYMMETRYFAIL
-                  dock_status = SYMMETRYFAIL ! this is so that if everything sym fails then it reports as a sym fail
+                  dock_status = SYMMETRYFAIL !this is so that if everything sym fails then it reports as a sym fail
                 else
                   set_status = ALLOKAY
+
+                  ! set symmetric mate LJ potential for set since it was calculated in set_fails_symmetry_op()
+                  set_sym_lj(tempset, flexgrid) = symm_mate_lj
+
                   do tempconfnum = 1, db2lig%set_conf_len(tempset)
                     tempconf = db2lig%set_conf(tempset, tempconfnum)
                     !build on the fly if necessary
@@ -416,6 +427,8 @@ c    &                    ligscore%numscored,gistgridindex_cur_rec,
             wholehs(tempset, temp_combo_num) = 0.
             wholers(tempset, temp_combo_num) = 0.
             wholescore(tempset, temp_combo_num) = 0.
+            !
+            whole_sym_lj = 0.
             do flexgrid = 1, grids0%group_len
               if (goodset(tempset, temp_combo(flexgrid))) then
                 wholevs(tempset, temp_combo_num) =
@@ -448,6 +461,10 @@ c    &                    ligscore%numscored,gistgridindex_cur_rec,
                 wholescore(tempset, temp_combo_num) = 
      &              wholescore(tempset, temp_combo_num) + 
      &              setscore(tempset, temp_combo(flexgrid))
+                !add sym LJ as well
+                whole_sym_lj(tempset, temp_combo_num) =
+     &              whole_sym_lj(tempset, temp_combo_num) +
+     &              set_sym_lj(tempset, temp_combo(flexgrid))
               else
                 goodwhole = .false.
                 exit !break out, no need to do more
@@ -533,10 +550,11 @@ c     &            wholers(tempset, temp_combo_num),
      &            wholeds(tempset, temp_combo_num), 
      &            wholerd(tempset, temp_combo_num), 
      &            wholehs(tempset, temp_combo_num), 
-     &            wholescore(tempset, temp_combo_num), 
+     &            wholescore(tempset, temp_combo_num),
+     &            whole_sym_lj(tempset, temp_combo_num),
      &            reccode, temp_combo_num, options0%nsav,
-     &            options0%dockovalent,db2lig%save_cov_coords,
-     &            db2lig%total_atoms,db2lig%transfm_coords)
+     &            options0%dockovalent, db2lig%save_cov_coords,
+     &            db2lig%total_atoms, db2lig%transfm_coords)
               if (options0%flexible_receptor .and.
      &            options0%score_each_flex) then
                 call save_set_score_each_flex(ligscoreeach, 
@@ -553,7 +571,8 @@ c     &              wholers(tempset, temp_combo_num),
      &              wholeds(tempset, temp_combo_num), 
      &              wholerd(tempset, temp_combo_num), 
      &              wholehs(tempset, temp_combo_num), 
-     &              wholescore(tempset, temp_combo_num), 
+     &              wholescore(tempset, temp_combo_num),
+     &              whole_sym_lj(tempset, temp_combo_num),
      &              reccode, temp_combo_num)
               endif
             endif

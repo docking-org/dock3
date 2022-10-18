@@ -8,8 +8,9 @@ c checks pairwise AB Lennard Jones vdW interaction energies of every
 c pair of atoms in pre- and post-symmetry op sets.
 c returns .true. immediately if any pair is above the threshold energy.
 c returns .false. if all pass.
-      function set_fails_symmetry_op(set, db2lig, sym_thresh,
-     &    maxtyv, sra, srb, curmatch, match, maxor) result(fails_check)
+      function set_fails_symmetry_op(symm_mate_lj, set, db2lig,
+     &    sym_thresh, maxtyv, sra, srb, curmatch, match, maxor)
+     &    result(fails_check)
 
       use db2type
       use matchtype
@@ -47,10 +48,10 @@ c returns .false. if all pass.
       real vdw_sqrt_a_jj, vdw_sqrt_b_jj
       real vdw_sqrt_a_ij, vdw_sqrt_b_ij
 
-      real dist_ij
-      !real lj_pot  !lennard-jones potential; needed for constraint #2 only
+      real dist_sq_ij
+      real lj_pot  !lennard-jones potential
 
-      real symm_mate_lj  !running total LJ potential for a symmetry mate pair
+      real, intent(inout) ::  symm_mate_lj  !running total LJ potential for a symmetry mate pair
 
       rot_mat = transpose(reshape((/ 
      &  1., 0.019, 0.,
@@ -58,6 +59,8 @@ c returns .false. if all pass.
      &  0., 0., 1.
      &  /), shape(rot_mat)))
       transl_vec = (/ -2.238, 2.266, 4.747 /)
+
+      symm_mate_lj = 0.0
 
       ! this is apparently necessary in order to get symmetry filter to work ???
 c      do tempconfnum_j = 1, db2lig%set_conf_len(set)
@@ -118,14 +121,15 @@ c      enddo
               vdw_sqrt_b_ij = vdw_sqrt_b_ii * vdw_sqrt_b_jj
 
               !get squared euclidean distance between pre- and post-sym atoms
-              dist_ij = 0.
+              dist_sq_ij = 0.
               do c = 1, 3
-                dist_ij = dist_ij+((xyz_i(c)-xyz_j_post_sym(c))**2)
+                dist_sq_ij = dist_sq_ij +
+     &              ((xyz_i(c)-xyz_j_post_sym(c))**2)
               enddo
 
               !the way to get lj_pot in case of constraint #2 only
-              !lj_pot = (vdw_sqrt_a_ij/(dist_ij**12))-
-     &        !    (vdw_sqrt_b_ij/(dist_ij**6))
+              !lj_pot = (vdw_sqrt_a_ij/(dist_sq_ij**12))-
+     &        !    (vdw_sqrt_b_ij/(dist_sq_ij**6))
 
               !the way to get dist_thresh in case of constraint #3 only (see above for #1)
               !dist_0 = (2.*vdw_sqrt_a_ij/vdw_sqrt_b_ij)**(1./6.)
@@ -133,7 +137,7 @@ c      enddo
               !dist_thresh = dist_thresh**2  !get squared distance
 
               !sym check
-              if (dist_ij .lt. dist_thresh) then  !use for constraint #1 or #3
+              if (dist_sq_ij .lt. dist_thresh) then  !use for constraint #1 or #3
               !if (lj_pot .gt. energy_thresh) then  !use for constraint #2 only
                 fails_check = .true. !short circuit out of loop
 c                write(6,*) "set=", set
@@ -142,7 +146,7 @@ c                write(6,*) "tempconf_j=", tempconf_j
 c                write(6,*) "sym_thresh=", sym_thresh
 c                write(6,*) "dist_0=", dist_0
 c                write(6,*) "dist_thresh=", dist_thresh
-c                write(6,*) "dist_ij=", dist_ij
+c                write(6,*) "dist_sq_ij=", dist_sq_ij
 c                write(6,*) "xyz_i=", xyz_i
 c                write(6,*) "xyz_j_pre_sym=", xyz_j_pre_sym
 c                write(6,*) "xyz_j_post_sym=", xyz_j_post_sym
@@ -156,8 +160,8 @@ c                write(6,*) "vdw_sqrt_b_jj=", vdw_sqrt_b_jj
               endif
 
               !add LJ potential for this atom-atom pair to running total for symmetry mate pair
-              lj_pot = (vdw_sqrt_a_ij/(dist_ij**12))-
-     &            (vdw_sqrt_b_ij/(dist_ij**6))
+              lj_pot = (vdw_sqrt_a_ij/(dist_sq_ij**6))-
+     &            (vdw_sqrt_b_ij/(dist_sq_ij**3))
               symm_mate_lj = symm_mate_lj + lj_pot
 
             enddo

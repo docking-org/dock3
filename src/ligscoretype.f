@@ -25,7 +25,8 @@ c also contains 2 routines to save scores into ligscore type classes
         real, dimension(:), allocatable :: pose_rs !receptor energy of each saved pose
         real, dimension(:), allocatable :: pose_ds !receptor desolvation energy of each saved pose
         real, dimension(:), allocatable :: pose_rd !overall rec_d score
-        real, dimension(:), allocatable :: pose_hs !hydrophobic effect of receptor 
+        real, dimension(:), allocatable :: pose_hs !hydrophobic effect of receptor
+        real, dimension(:), allocatable :: pose_sym_lj !symmetry mate pair Lennard-Jones potential
         character (len=255), dimension(:), allocatable :: pose_reccode !flexible receptor code for this pose
         integer :: savedcount !number saved so far
         integer :: numscored !how many ligand atoms were scored
@@ -99,6 +100,9 @@ c also contains 2 routines to save scores into ligscore type classes
       endif
       if (allocated(ligsc%pose_hs)) then
         deallocate(ligsc%pose_hs)
+      endif
+      if (allocated(ligsc%pose_sym_lj)) then
+        deallocate(ligsc%pose_sym_lj)
       endif
       if (allocated(ligsc%pose_reccode)) then
         deallocate(ligsc%pose_reccode)
@@ -193,6 +197,12 @@ c also contains 2 routines to save scores into ligscore type classes
      &    "ERROR ---> Failed to dynamically allocate pose_hs"
         stop
       endif
+      allocate(ligsc%pose_sym_lj(posestosave), stat=alloc_stat)
+      if (alloc_stat .ne. 0) then
+        write(OUTDOCK, *)
+     &    "ERROR ---> Failed to dynamically allocate pose_sym_lj"
+        stop
+      endif
       allocate(ligsc%pose_reccode(posestosave), stat=alloc_stat)
       if (alloc_stat .ne. 0) then
         write(OUTDOCK, *)
@@ -205,17 +215,18 @@ c also contains 2 routines to save scores into ligscore type classes
 
 c insertion sort (by energy) a ligand into list of saved poses
       subroutine save_set_score(ligsc, currentmatch, setnum, 
-     &    thisvs, thises,thisgi, thisas, thisps, 
+     &    thisvs, thises, thisgi, thisas, thisps,
      &    thisis, thisrs, thisds, thisrd, thishs, 
-     &    thisscore, thisreccode, thisrecnum,
-     &    nsav,dockovalent,save_cov_coords,total_atoms,
+     &    thisscore, this_sym_lj, thisreccode, thisrecnum,
+     &    nsav, dockovalent, save_cov_coords, total_atoms,
      &    transfm_coords)
 
       type(ligscoret), intent(inout) :: ligsc
       integer, intent(in) :: currentmatch !current orientation used to generate this score 
       integer, intent(in) :: setnum !current set number used
-      real, intent(in) :: thisvs, thises,thisgi, thisas, thisps,
-     &     thisis, thisrs, thisds, thisrd, thishs, thisscore !scores per set (whole position)
+      real, intent(in) :: thisvs, thises, thisgi, thisas, thisps,
+     &     thisis, thisrs, thisds, thisrd, thishs, thisscore,
+     &     this_sym_lj !scores per set (whole position)
 c how many poses to save max
       character (len=255), intent(in) :: thisreccode !code like 1.2.4
       integer, intent(in) :: thisrecnum !which combination this is (1-totalcombinations)
@@ -287,6 +298,7 @@ c    &        ligsc%pose_score(place_to_save-1)))
           ligsc%pose_ds(tempcount) = ligsc%pose_ds(tempcount - 1)
           ligsc%pose_rd(tempcount) = ligsc%pose_rd(tempcount - 1)
           ligsc%pose_hs(tempcount) = ligsc%pose_hs(tempcount - 1)
+          ligsc%pose_sym_lj(tempcount) = ligsc%pose_sym_lj(tempcount-1)
           ligsc%pose_reccode(tempcount) = 
      &        ligsc%pose_reccode(tempcount - 1)
 c          !if dockovalent also keep track of coords array saved for each pose
@@ -315,6 +327,7 @@ c          !if dockovalent also keep track of coords array saved for each pose
         ligsc%pose_ds(place_to_save) = thisds
         ligsc%pose_rd(place_to_save) = thisrd
         ligsc%pose_hs(place_to_save) = thishs
+        ligsc%pose_sym_lj(place_to_save) = this_sym_lj
         ligsc%pose_reccode(place_to_save) = reccodeinsert
         !if dockovalent also keep track of coords array saved for each pose
         if (dockovalent .eqv. .true.) then
@@ -333,13 +346,14 @@ c          !if dockovalent also keep track of coords array saved for each pose
       subroutine save_set_score_each_flex(ligsceach, currentmatch,
      &    setnum, thisvs, thises, thisgi, thisas, thisps, 
      &    thisis, thisrs, thisds,thisrd, thishs,
-     &    thisscore, thisreccode, thisrecnum)
+     &    thisscore, this_sym_lj, thisreccode, thisrecnum)
 
       type(ligscoret), intent(inout) :: ligsceach !where all scores are scored
       integer, intent(in) :: currentmatch !current orientation used to generate this score 
       integer, intent(in) :: setnum !current set number used
       real, intent(in) :: thisvs, thises, thisgi, thisas, thisps,
-     &      thisis, thisrs, thisds,thisrd, thishs, thisscore !scores per set (whole position)
+     &      thisis, thisrs, thisds,thisrd, thishs, thisscore,
+     &      this_sym_lj !scores per set (whole position)
 c how many poses to save max
       character (len=255), intent(in) :: thisreccode !code like 1.2.4
       integer, intent(in) :: thisrecnum !which combination this is (1-totalcombinations)
@@ -367,6 +381,7 @@ c how many poses to save max
         ligsceach%pose_ds(thisrecnum) = thisds
         ligsceach%pose_rd(thisrecnum) = thisrd
         ligsceach%pose_hs(thisrecnum) = thishs
+        ligsceach%pose_sym_lj(thisrecnum) = this_sym_lj
         ligsceach%pose_reccode(thisrecnum) = reccodeinsert
       endif
       return
