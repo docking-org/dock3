@@ -286,6 +286,16 @@ c    &                ligscore%numscored,gistgridindex_cur_rec,
               if ((db2lig%set_above_strain(tempset) .eq. 0) .or.
      &            (options0%check_strain .eqv. .false.)) then
                 !symmetry check
+                do tempconfnum = 1, db2lig%set_conf_len(tempset)
+                    tempconf = db2lig%set_conf(tempset, tempconfnum)
+                    !this is apparently necessary otherwise some sets have untransformed coords
+                    if (conf_status(tempconf, flexgrid) .eq.
+     &                  NOTCHECKED) then !if it hasn't been checked already
+                      do tempconfnum_j = 1, db2lig%set_conf_len(set)
+                        tempconf_j = db2lig%set_conf(set,tempconfnum_j)
+                        call run_transfm_conf(tempconf_j, curmatch,
+     &                      db2lig, match, maxor)  !match-picked transformation
+                      enddo
                 fails_sym_check = set_fails_symmetry_op(tempset,
      &              db2lig, options0%sym_thresh, maxtyv, sra, srb,
      &              current_match, match, maxor)

@@ -50,6 +50,8 @@ c returns .false. if all pass.
       real dist_ij
       !real lj_pot  !lennard-jones potential; needed for constraint #2 only
 
+      real symm_mate_lj  !running total LJ potential for a symmetry mate pair
+
       rot_mat = transpose(reshape((/ 
      &  1., 0.019, 0.,
      &  -0.019, 1., 0.,
@@ -58,11 +60,11 @@ c returns .false. if all pass.
       transl_vec = (/ -2.238, 2.266, 4.747 /)
 
       ! this is apparently necessary in order to get symmetry filter to work ???
-      do tempconfnum_j = 1, db2lig%set_conf_len(set)
-        tempconf_j = db2lig%set_conf(set, tempconfnum_j)
-        call run_transfm_conf(tempconf_j, curmatch, db2lig,
-     &      match, maxor)     !match-picked transformation
-      enddo
+c      do tempconfnum_j = 1, db2lig%set_conf_len(set)
+c        tempconf_j = db2lig%set_conf(set, tempconfnum_j)
+c        call run_transfm_conf(tempconf_j, curmatch, db2lig,
+c     &      match, maxor)     !match-picked transformation
+c      enddo
 
       !the way to get dist_thresh in case of constraint #1 only (see below for #3)
       dist_thresh = sym_thresh**2  ! use square of specified distance cutoff to improve efficiency
@@ -152,6 +154,12 @@ c                write(6,*) "vdw_sqrt_b_ii=", vdw_sqrt_b_ii
 c                write(6,*) "vdw_sqrt_b_jj=", vdw_sqrt_b_jj
                 return
               endif
+
+              !add LJ potential for this atom-atom pair to running total for symmetry mate pair
+              lj_pot = (vdw_sqrt_a_ij/(dist_ij**12))-
+     &            (vdw_sqrt_b_ij/(dist_ij**6))
+              symm_mate_lj = symm_mate_lj + lj_pot
+
             enddo
           enddo
         enddo
