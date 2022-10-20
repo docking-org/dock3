@@ -98,6 +98,17 @@ c     just for debugging, jklyu, 2019.03.28
 
       maingrid = grids0%group_part(1, 1) !do the invariant or only grid first
 
+      !explicitly set the conf_status of every conf to NOTCHECKED in order to
+      !make the conditional building on the fly of unchecked confs actually work
+      do flexgrid = 1, options0%total_receptors
+        do tempset = setstart, setend
+          do tempconfnum = 1, db2lig%set_conf_len(tempset)
+            tempconf = db2lig%set_conf(tempset, tempconfnum)
+            conf_status(tempconf, flexgrid) = NOTCHECKED
+          enddo
+        enddo
+      enddo
+
 c     intialize to zero the lenth of the gist index list.  
       do tempconf = 1, db2lig%total_confs ! loop over all 
         lengistgi(tempconf,maingrid) = 0
