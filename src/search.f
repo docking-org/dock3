@@ -175,8 +175,8 @@ c   --- initialize signal handler (Ben) ---
 ! if restart file is not found, we continue normal DOCK operations here
 999   signalflag = 0
       SIGUSR1 = 10
-      ret = signal(SIGUSR1, signalhandler) ! for gfortran
-      !ret = signal(SIGUSR1, signalhandler, -1) ! for portland group
+      !ret = signal(SIGUSR1, signalhandler) ! for gfortran
+      ret = signal(SIGUSR1, signalhandler, -1) ! for portland group
 
 c     --- initialize variables ---
       call allocate_ligscore(ligscore, options0%nsav, OUTDOCK)
@@ -339,10 +339,18 @@ c     &            spheres0%spcorr, db2lig%coords, tcount,
      &            MAXPTS, MAXCOL, MAXOR, MAXCTR, db2lig%total_coords,
      &            options0%minnodes, options0%maxnodes, 
      &            match,
-     &            hash, hashcount)  
+     &            hash, hashcount)
+                
+                if (match%nmatch .ge. options0%matchgoal) then
+                  exit
+                endif
 
               enddo
+              if (match%nmatch .ge. options0%matchgoal) then
+                exit
+              endif
             enddo
+
             if (options0%match_method .eq. 1) then !quit now no matter what
               more_matches = .false.
             else if (options0%match_method .eq. 2) then !maybe quit, maybe continue

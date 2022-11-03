@@ -43,6 +43,10 @@ c     (check filenames for alphanumeric?)
       done = .true.
       nf = nflds(args)
 
+      if (INDEX(keywrd, 'gist') .ne. 0) then
+        write(6,*) 'WARNING: gist scoring not supported in this build'
+      endif
+
       if (keywrd .eq. 'distance_tolerance') then
         if (nf .lt. 1) goto 940
         read(args, *) options0%dislim

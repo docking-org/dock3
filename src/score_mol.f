@@ -52,6 +52,11 @@ c temporary variables declared here
       integer temp_status !for passing into score_sets
       integer curmatch !copying rotation matrices around
 
+c testing whether using matchgoal as an upper bound has an effect on
+c enrichment
+c      if (match%nmatch .gt. options0%matchgoal) then
+c        match%nmatch = options0%matchgoal
+c      endif
       if (match%nmatch .gt. maxor) then !adjust down since not all rotations save
         match%nmatch = maxor
       endif

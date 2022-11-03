@@ -52,7 +52,7 @@
         !sets of complete conformations, length
         integer, dimension(:), allocatable :: set_conf_len
         integer, dimension(:), allocatable :: conf_conection ! this will discribe what each conf ( a segment of the molecule) is conected for each set.
-        integer, dimension(:), allocatable :: conf_sorted ! gist need the confs to be in a particular order.
+c        integer, dimension(:), allocatable :: conf_sorted ! gist need the confs to be in a particular order.
         integer, dimension(:, :), allocatable :: set_conf !sets->conf number 
         integer, dimension(:), allocatable :: set_broken !sets->broken
         integer, dimension(:), allocatable :: set_above_strain !sets->above_strain
@@ -126,19 +126,19 @@ c      call doflush(OUTDOCK)
         endif
       endif
 
-      if (allocated(db2lig%conf_sorted)) then
-        if (size(db2lig%conf_sorted) .lt. total_confs) then
-          deallocate(db2lig%conf_sorted)
-        endif
-      endif
-      if (.not. allocated(db2lig%conf_sorted)) then
-        allocate(db2lig%conf_sorted(total_confs), stat=alloc_stat)
-        if (alloc_stat .ne. 0) then
-          write(OUTDOCK, *)
-     &        "ERROR ---> Failed to  allocate conf_sorted"
-          stop
-        endif
-      endif
+c      if (allocated(db2lig%conf_sorted)) then
+c        if (size(db2lig%conf_sorted) .lt. total_confs) then
+c          deallocate(db2lig%conf_sorted)
+c        endif
+c      endif
+c      if (.not. allocated(db2lig%conf_sorted)) then
+c        allocate(db2lig%conf_sorted(total_confs), stat=alloc_stat)
+c        if (alloc_stat .ne. 0) then
+c          write(OUTDOCK, *)
+c     &        "ERROR ---> Failed to  allocate conf_sorted"
+c          stop
+c        endif
+c      endif
 
 
       if (allocated(db2lig%set_conf)) then

@@ -109,7 +109,7 @@ c     intialize to zero the lenth of the gist index list.
       enddo
       !first do the first conf, which is rigid component
       !tempconf = 1 ! db2lig%conf_sorted(1) will equal 1
-      tempconf = db2lig%conf_sorted(1) ! may not equal 1
+      tempconf = 1
 c     write(*,*) "starting tempconf = ", tempconf
       !gistgridindex_cur_rec = gistgridindex(:,maingrid)
 c      write(6,*) "I AM in score_sets"
@@ -139,9 +139,12 @@ c    &    lengistgi(tempconf,maingrid))
      &        maingrid),
      &    lengistgi(tempconf,maingrid),
      &    gistgridindex(:,
-     &        db2lig%conf_conection(tempconf),
+c     &                      db2lig%conf_conection(tempconf),
+     &                      tempconf,
      &        maingrid),
-     &    lengistgi(db2lig%conf_conection(tempconf),
+     &    lengistgi(
+c     &                      db2lig%conf_conection(tempconf),
+     &                      tempconf,
      &        maingrid))
 
 
@@ -159,8 +162,9 @@ c      just for debugging turn off the rigidbump check
             !for tempconf, rotate atoms in that conf in place. score them.
             !save scores to confes, ..vs, ..ps, ..as
             !gistgridindex_cur_rec = gistgridindex(:,maingrid)
-            tempconf = db2lig%conf_sorted(loopconf)
-            oriconf = db2lig%conf_conection(tempconf) 
+            tempconf = loopconf
+            oriconf = tempconf
+c           oriconf = db2lig%conf_conection(tempconf) 
 c           write(*,*) loopconf, "->", tempconf,
 c    &                 "->", oriconf
             call doflush(OUTDOCK)
@@ -220,7 +224,7 @@ c    &          lengistgi(db2lig%conf_conection(tempconf),
           enddo
           if (options0%flexible_receptor) then !may want to score more
             do loopconf = 1, db2lig%total_confs !do all other confs
-              tempconf = db2lig%conf_sorted(loopconf)
+              tempconf = loopconf
 c              write(*,*) "tempconf (sorted) = ",tempconf
 c     &                  ,"loopconf = ", loopconf      
               if (conf_status(tempconf, maingrid) .eq. ALLOKAY) then
@@ -247,9 +251,12 @@ c    &                ligscore%numscored,gistgridindex_cur_rec,
      &                    flexgrid),
      &                lengistgi(tempconf,flexgrid),
      &                gistgridindex(:,
-     &                    db2lig%conf_conection(tempconf),
+c     &                      db2lig%conf_conection(tempconf),
+     &                      tempconf,
      &                    flexgrid),
-     &                lengistgi(db2lig%conf_conection(tempconf),
+     &                lengistgi(
+c     &                      db2lig%conf_conection(tempconf),
+     &                      tempconf,
      &                    flexgrid))
                 enddo
               endif
@@ -259,7 +266,7 @@ c    &                ligscore%numscored,gistgridindex_cur_rec,
         else !we only need some of them.. don't do unnecessary work
           !only do for necessary confs, so mark all as undone for now
           do loopconf = 2, db2lig%total_confs !do all other confs
-            tempconf = db2lig%conf_sorted(loopconf)
+            tempconf = loopconf
             do flexgrid = 1, options0%total_receptors !for all of them
               conf_status(tempconf, flexgrid) = NOTCHECKED !set to this, check later
             enddo
@@ -311,9 +318,12 @@ c    &                  ligscore%numscored,gistgridindex_cur_rec,
      &                      flexgrid),
      &                  lengistgi(tempconf,flexgrid),
      &                  gistgridindex(:,
-     &                      db2lig%conf_conection(tempconf),
+c     &                      db2lig%conf_conection(tempconf),
+     &                      tempconf,
      &                      flexgrid),
-     &                  lengistgi(db2lig%conf_conection(tempconf),
+     &                  lengistgi(
+c     &                      db2lig%conf_conection(tempconf),
+     &                      tempconf,
      &                      flexgrid))
                   endif             
 
