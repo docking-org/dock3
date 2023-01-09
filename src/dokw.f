@@ -656,6 +656,9 @@ c symmetry parameters
       else if (keywrd .eq. 'sym_thresh') then
         if (nf .lt. 1) goto 940
         read(args, *) options0%sym_thresh
+      else if (keywrd .eq. 'max_lig_lig_vdw') then
+        if (nf .lt. 1) goto 940
+        read(args, *) options0%max_lig_lig_vdw
 c start of deprecated keywords
       else if (keywrd .eq. 'molecules_maximum') then
         goto 880 ! deprecated

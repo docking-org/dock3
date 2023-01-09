@@ -9,7 +9,8 @@ c pair of atoms in pre- and post-symmetry op sets.
 c returns .true. immediately if any pair is above the threshold energy.
 c returns .false. if all pass.
       function set_fails_symmetry_op(symm_mate_lj, set, db2lig,
-     &    sym_thresh, maxtyv, sra, srb, curmatch, match, maxor)
+     &    sym_thresh, max_lig_lig_vdw, maxtyv, sra, srb, curmatch,
+     &    match, maxor)
      &    result(fails_check)
 
       use db2type
@@ -34,6 +35,8 @@ c returns .false. if all pass.
 
       real dist_thresh !distance below which constraint fails; needed for constraint #1 or #3
       !real energy_thresh !energy above which constraint fails; needed for constraint #2 only
+
+      real max_lig_lig_vdw !lig-lig vdw above which constraint fails
 
       real dist_0 !distance that minimizes LJ potential
 
@@ -168,6 +171,12 @@ c                write(6,*) "vdw_sqrt_b_jj=", vdw_sqrt_b_jj
           enddo
         enddo
       enddo
+
+      !
+      if (symm_mate_lj .gt. max_lig_lig_vdw) then
+        fails_check = .true.
+        return
+      endif
 
       fails_check = .false. !all atom pairs checked and are okay
 c

@@ -304,8 +304,9 @@ c     &                NOTCHECKED) then !if it hasn't been checked already
 c                  endif
                 enddo
                 fails_sym_check = set_fails_symmetry_op(sym_mate_lj,
-     &              tempset, db2lig, options0%sym_thresh, maxtyv, sra,
-     &              srb, current_match, match, maxor)
+     &              tempset, db2lig, options0%sym_thresh,
+     &              options0%max_lig_lig_vdw, maxtyv, sra, srb,
+     &              current_match, match, maxor)
                 if (fails_sym_check .eqv. .true.) then
                   set_status = SYMMETRYFAIL
                   dock_status = SYMMETRYFAIL !this is so that if everything sym fails then it reports as a sym fail
