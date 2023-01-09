@@ -405,7 +405,6 @@ c    &                    ligscore%numscored,gistgridindex_cur_rec,
      &            + setds(tempset, flexgrid)
      &            + setrd(tempset, flexgrid)
      &            + seths(tempset, flexgrid)
-     &            + set_sym_lj(tempset, flexgrid)
      &            + options0%rec_energy(flexgrid)
             endif
           enddo      

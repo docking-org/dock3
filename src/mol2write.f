@@ -182,7 +182,7 @@ c       write(molbuf, MOL2F) 'Receptor Energy', ligscore%pose_rs(count1)
        write(molbuf, MOL2F) 'Receptor Hydrophobic', 
      &    ligscore%pose_hs(count1)
        call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2F) 'Symmetry Mate LJ',
+       write(molbuf, MOL2F) 'Lig-Lig vdW',
      &     ligscore%pose_sym_lj(count1)
        call gzwrite(fdmol, molbuf, istat)
        write(molbuf, MOL2F) 'Total Energy', ligscore%pose_score(count1)
