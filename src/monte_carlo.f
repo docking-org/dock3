@@ -74,7 +74,7 @@
       ! copy ligscore to ligscore_mini
       ligscore_mini%setsave(count1) = ligscore%setsave(count1)
       ligscore_mini%orientsave(count1) = count1
-      ligscore_mini%pose_reccode(count1) = ligscore%pose_reccode(count1)
+      ligscore_mini%pose_reccode(count1) =ligscore%pose_reccode(count1)
       total_iterations = 0
       temp_combo_num = 1
 c      if ( best_energy .le. options0%min_cut) then
