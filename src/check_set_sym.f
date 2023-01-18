@@ -8,7 +8,7 @@ c checks pairwise AB Lennard Jones vdW interaction energies of every
 c pair of atoms in pre- and post-symmetry op sets.
 c returns .true. immediately if any pair is above the threshold energy.
 c returns .false. if all pass.
-      function set_fails_symmetry_op(symm_mate_lj, set, db2lig,
+      function set_fails_symmetry_op(sym_vdw, set, db2lig,
      &    sym_thresh, max_lig_lig_vdw, maxtyv, sra, srb, curmatch,
      &    match, maxor)
      &    result(fails_check)
@@ -19,7 +19,7 @@ c returns .false. if all pass.
 
       integer, intent(in) :: set
       type(db2), intent(inout) :: db2lig !ligand information
-      real, intent(in) :: sym_thresh !threshold provided by user in INDOCK
+      real, intent(in) :: sym_thresh !distance threshold provided by user in INDOCK
       integer, intent(in) :: maxtyv !how many vdw atom types there are
       real, intent(in) :: sra(maxtyv), srb(maxtyv) !square roots of vdw types
       integer, intent(in) :: curmatch !which match of trans/rots to do
@@ -54,7 +54,7 @@ c returns .false. if all pass.
       real dist_sq_ij
       real lj_pot  !lennard-jones potential
 
-      real, intent(inout) ::  symm_mate_lj  !running total LJ potential for a symmetry mate pair
+      real, intent(inout) ::  sym_vdw  !running total LJ potential for a symmetry mate pair
 
       rot_mat = transpose(reshape((/ 
      &  1., 0.019, 0.,
@@ -63,7 +63,7 @@ c returns .false. if all pass.
      &  /), shape(rot_mat)))
       transl_vec = (/ -2.238, 2.266, 4.747 /)
 
-      symm_mate_lj = 0.0
+      sym_vdw = 0.0
 
       ! this is apparently necessary in order to get symmetry filter to work ???
 c      do tempconfnum_j = 1, db2lig%set_conf_len(set)
@@ -165,7 +165,7 @@ c                write(6,*) "vdw_sqrt_b_jj=", vdw_sqrt_b_jj
               !add LJ potential for this atom-atom pair to running total for symmetry mate pair
               lj_pot = (vdw_sqrt_a_ij/(dist_sq_ij**6))-
      &            (vdw_sqrt_b_ij/(dist_sq_ij**3))
-              symm_mate_lj = symm_mate_lj + lj_pot
+              sym_vdw = sym_vdw + lj_pot
 
             enddo
           enddo
@@ -173,7 +173,7 @@ c                write(6,*) "vdw_sqrt_b_jj=", vdw_sqrt_b_jj
       enddo
 
       !
-      if (symm_mate_lj .gt. max_lig_lig_vdw) then
+      if (sym_vdw .gt. max_lig_lig_vdw) then
         fails_check = .true.
         return
       endif

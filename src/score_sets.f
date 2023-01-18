@@ -99,9 +99,9 @@ c     just for debugging, jklyu, 2019.03.28
 
       logical fails_sym_check !bool for sym check
 
-      real sym_mate_lj
+      real sym_vdw
 
-      real, dimension(maxsets, options0%total_receptors) :: set_sym_lj
+      real, dimension(maxsets, options0%total_receptors) :: set_sym_vdw
       real, dimension(maxsets,
      &    grids0%total_combinations) :: whole_sym_lj
 
@@ -287,7 +287,7 @@ c    &                ligscore%numscored,gistgridindex_cur_rec,
             setrd(tempset, flexgrid) = 0.
             seths(tempset, flexgrid) = 0.
             !add symmetry mate LJ potential for each set
-            set_sym_lj(tempset, flexgrid) = 0.
+            set_sym_vdw(tempset, flexgrid) = 0.
             !broken/clashed check on next line, if necessary
             if ((db2lig%set_broken(tempset) .eq. 0) .or. 
      &            (options0%check_clash .eqv. .false.)) then 
@@ -303,7 +303,7 @@ c     &                NOTCHECKED) then !if it hasn't been checked already
      &                current_match, db2lig, match, maxor) !match-picked transformation
 c                  endif
                 enddo
-                fails_sym_check = set_fails_symmetry_op(sym_mate_lj,
+                fails_sym_check = set_fails_symmetry_op(sym_vdw,
      &              tempset, db2lig, options0%sym_thresh,
      &              options0%max_lig_lig_vdw, maxtyv, sra, srb,
      &              current_match, match, maxor)
@@ -397,8 +397,8 @@ c    &                    ligscore%numscored,gistgridindex_cur_rec,
      &            setrd(tempset, flexgrid)
               seths(tempset, flexgrid) = options0%rhscale * 
      &            seths(tempset, flexgrid)
-              set_sym_lj(tempset, flexgrid) = sym_mate_lj
-              setscore(tempset, flexgrid) = setvs(tempset, flexgrid) 
+              set_sym_vdw(tempset, flexgrid) = sym_vdw
+              setscore(tempset, flexgrid) = setvs(tempset, flexgrid)
      &            + setes(tempset, flexgrid)
      &            + setgi(tempset, flexgrid)
      &            + setps(tempset, flexgrid) + setas(tempset, flexgrid)
@@ -407,6 +407,8 @@ c    &                    ligscore%numscored,gistgridindex_cur_rec,
      &            + setrd(tempset, flexgrid)
      &            + seths(tempset, flexgrid)
      &            + options0%rec_energy(flexgrid)
+     &            + (set_sym_vdw(tempset, flexgrid)
+     &            * options0%scale_lig_lig_vdw)
             endif
           enddo      
         enddo
@@ -458,7 +460,7 @@ c    &                    ligscore%numscored,gistgridindex_cur_rec,
      &              options0%rec_energy(temp_combo(flexgrid)) !note difference!!
                 whole_sym_lj(tempset, temp_combo_num) =
      &              whole_sym_lj(tempset, temp_combo_num) +
-     &              set_sym_lj(tempset, temp_combo(flexgrid))
+     &              set_sym_vdw(tempset, temp_combo(flexgrid))
                 wholescore(tempset, temp_combo_num) = 
      &              wholescore(tempset, temp_combo_num) + 
      &              setscore(tempset, temp_combo(flexgrid))
