@@ -145,7 +145,8 @@ c       logical :: check_clash ! internal distance clashes will be checked and f
 
 c       symmetry options
         real :: sym_thresh !control parameter (the fraction of LJ potential well that indicates sym fail)
-
+        real :: max_lig_lig_vdw
+        real :: scale_lig_lig_vdw
 
       end type options
 
