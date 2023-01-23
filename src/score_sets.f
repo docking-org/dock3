@@ -397,7 +397,8 @@ c    &                    ligscore%numscored,gistgridindex_cur_rec,
      &            setrd(tempset, flexgrid)
               seths(tempset, flexgrid) = options0%rhscale * 
      &            seths(tempset, flexgrid)
-              set_sym_vdw(tempset, flexgrid) = sym_vdw
+              set_sym_vdw(tempset, flexgrid) =
+     &            options0%scale_lig_lig_vdw * sym_vdw
               setscore(tempset, flexgrid) = setvs(tempset, flexgrid)
      &            + setes(tempset, flexgrid)
      &            + setgi(tempset, flexgrid)
@@ -407,8 +408,7 @@ c    &                    ligscore%numscored,gistgridindex_cur_rec,
      &            + setrd(tempset, flexgrid)
      &            + seths(tempset, flexgrid)
      &            + options0%rec_energy(flexgrid)
-     &            + (set_sym_vdw(tempset, flexgrid)
-     &            * options0%scale_lig_lig_vdw)
+     &            + set_sym_vdw(tempset, flexgrid)
             endif
           enddo      
         enddo

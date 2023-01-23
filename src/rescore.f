@@ -193,9 +193,9 @@ c    &      OUTDOCK)
       write(OUTDOCK, *)  options0%rdscale, options0%rec_des_scale
       write(OUTDOCK, '(a,a,a,a)') 
      & '  mol#           id_num     flexiblecode  matched    nscored  ',
-     & '  time hac    setnum    matnum   rank cloud    elect +  gist',
-     & ' +   vdW + psol +  asol + inter + rec_e + rec_d + r_hyd =',
-     & '    Total'
+     & '  time hac    setnum    matnum   rank charge    elect +  gist',
+     & ' +   vdW + l-l_vdW + psol +  asol + tStrain + mStrain + rec_d',
+     & ' + r_hyd =    Total'
 c     write(OUTDOCK,*) OUTDOCK, ' fdmol:', fdmol, ' fdsol:',fdsol,
 c    & ' fdvdw:',fdvdw
 c     call doflush(OUTDOCK)
@@ -401,6 +401,7 @@ c    &               match%nmatch, ligscore%numscored,
      &               tempsave, cloudcount, ligscore%pose_es(tempsave),
      &               ligscore%pose_gi(tempsave),
      &               ligscore%pose_vs(tempsave),
+     &               ligscore%pose_sym_lj(tempsave),
      &               ligscore%pose_ps(tempsave),
      &               ligscore%pose_as(tempsave),
      &               ligscore%pose_is(tempsave),

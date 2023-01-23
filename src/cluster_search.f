@@ -133,9 +133,9 @@ c     calculation of receptor sphere-sphere distances.
       !top of main section of OUTDOCK file
       write(OUTDOCK, '(a,a,a,a)') 
      & '  mol#           id_num     flexiblecode  matched    nscored  ',
-     & '  time hac    setnum    matnum   rank cloud    elect +  gist',
-     & ' +   vdW + psol +  asol + inter + rec_e + rec_d + r_hyd =',
-     & '    Total'
+     & '  time hac    setnum    matnum   rank charge    elect +  gist',
+     & ' +   vdW + l-l_vdW + psol +  asol + tStrain + mStrain + rec_d',
+     & ' + r_hyd =    Total'
 
       call doflush(OUTDOCK)
       final_iter = 0
@@ -311,7 +311,8 @@ c    --if no good poses of this ligand are found goto the next ligand --
      &            ligscore%orientsave(tempsave),
      &            tempsave, cloudcount, ligscore%pose_es(tempsave), 
      &            ligscore%pose_gi(tempsave), 
-     &            ligscore%pose_vs(tempsave), 
+     &            ligscore%pose_vs(tempsave),
+     &            ligscore%pose_sym_lj(tempsave),
      &            ligscore%pose_ps(tempsave), 
      &            ligscore%pose_as(tempsave), 
      &            ligscore%pose_is(tempsave), 
@@ -351,7 +352,8 @@ c    --if no good poses of this ligand are found goto the next ligand --
      &                temprank, cloudcount, 
      &                ligscoreeach%pose_es(tempsave), 
      &                ligscoreeach%pose_gi(tempsave), 
-     &                ligscoreeach%pose_vs(tempsave), 
+     &                ligscoreeach%pose_vs(tempsave),
+     &                ligscoreeach%pose_sym_lj(tempsave),
      &                ligscoreeach%pose_ps(tempsave), 
      &                ligscoreeach%pose_as(tempsave), 
      &                ligscoreeach%pose_is(tempsave), 
