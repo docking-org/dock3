@@ -133,7 +133,7 @@ c     calculation of receptor sphere-sphere distances.
       call gzopen(fdmol, 'w', molout, istat) !open output ligand file
       !top of main section of OUTDOCK file
       write(OUTDOCK, '(a,a,a,a)') 
-     & '  mol#           id_num     flexiblecode  matched    nscored  ',
+     & '  mol#           id_num     flexiblecode  matched    nscored ',
      & '  time hac    setnum    matnum   rank cloud    elect +  gist',
      & ' +   vdW + psol +  asol + inter + rec_e + rec_d + r_hyd =',
      & '    Total'

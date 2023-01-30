@@ -132,10 +132,10 @@ c     calculation of receptor sphere-sphere distances.
       call gzopen(fdmol, 'w', molout, istat) !open output ligand file
       !top of main section of OUTDOCK file
       write(OUTDOCK, '(a,a,a,a)') 
-     & '  mol#           id_num     flexiblecode  matched    nscored  ',
-     & '  time hac    setnum    matnum   rank charge    elect +  gist',
-     & ' +   vdW + l-l_vdW + psol +  asol + tStrain + mStrain + rec_d',
-     & ' + r_hyd =    Total'
+     & '  mol#           id_num     flexiblecode  matched    nscored ',
+     & '  time hac    setnum    matnum   rank cloud    elect +  gist',
+     & ' +   vdW + psol +  asol + inter + rec_e + rec_d + r_hyd =',
+     & '    Total'
 
       call doflush(OUTDOCK)
       final_iter = 0
@@ -164,8 +164,8 @@ c       --- read a ligand structure from the dbase ---
 c       check for minimum, maximum number of atoms.
         if ((db2lig%total_heavy_atoms .lt. options0%natmin)
      &      .or. (db2lig%total_heavy_atoms .gt. options0%natmax)) then
-          write(OUTDOCK, outdockerr) molct, db2lig%refcod, match%nmatch, 
-     &                   ligscore%numscored, telaps, 'skip_size'
+          write(OUTDOCK, outdockerr) molct, db2lig%refcod,
+     &        match%nmatch, ligscore%numscored, telaps, 'skip_size'
           cycle !skip to next molecule
         endif
 c strategy for cloud matching. add extra match spheres to tcorr, tcount, tcolor
@@ -312,8 +312,7 @@ c    --if no good poses of this ligand are found goto the next ligand --
      &            tempsave, cloudcount, ligscore%pose_es(tempsave), 
      &            ligscore%pose_gi(tempsave), 
      &            ligscore%pose_vs(tempsave),
-     &            ligscore%pose_sym_lj(tempsave),
-     &            ligscore%pose_ps(tempsave), 
+     &            ligscore%pose_ps(tempsave),
      &            ligscore%pose_as(tempsave), 
      &            ligscore%pose_is(tempsave), 
      &            ligscore%pose_rs(tempsave), 
@@ -328,8 +327,8 @@ c    --if no good poses of this ligand are found goto the next ligand --
      &            ligscore%pose_score(outcount) .lt.
      &            options0%bmptotal) then
                 call mol2write(options0, db2lig, ligscore, match,
-     &              molct, cloudcount, MAXOR, fdmol, outcount, outcount,
-     &              atomscore, grids0, vdwmap0, phimap0,
+     &              molct, cloudcount, MAXOR, fdmol, outcount,
+     &              outcount, atomscore, grids0, vdwmap0, phimap0,
      &              recdes0, ligdes0, gist0, solvmap0, sra, srb,
      &              maxtyv, allminlimits, allmaxlimits, time1,
      &              total_iter)
@@ -353,8 +352,7 @@ c    --if no good poses of this ligand are found goto the next ligand --
      &                ligscoreeach%pose_es(tempsave), 
      &                ligscoreeach%pose_gi(tempsave), 
      &                ligscoreeach%pose_vs(tempsave),
-     &                ligscoreeach%pose_sym_lj(tempsave),
-     &                ligscoreeach%pose_ps(tempsave), 
+     &                ligscoreeach%pose_ps(tempsave),
      &                ligscoreeach%pose_as(tempsave), 
      &                ligscoreeach%pose_is(tempsave), 
      &                ligscoreeach%pose_rs(tempsave), 

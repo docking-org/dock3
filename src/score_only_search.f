@@ -160,17 +160,17 @@ c     &    match%dmaxr
       call gzopen(fdmol, 'w', molout, istat) !open output ligand file
       !top of main section of OUTDOCK file
       write(OUTDOCK, '(a,a,a,a)') 
-     & '  mol#           id_num     flexiblecode  matched    nscored  ',
-     & '  time hac    setnum    matnum   rank charge    elect +  gist',
-     & ' +   vdW + l-l_vdW + psol +  asol + tStrain + mStrain + rec_d',
-     & ' + r_hyd =    Total'
+     & '  mol#           id_num     flexiblecode  matched    nscored ',
+     & '  time hac    setnum    matnum   rank cloud    elect +  gist',
+     & ' +   vdW + psol +  asol + inter + rec_e + rec_d + r_hyd =',
+     & '    Total'
       if ((options0%minimize .eq. 1) .and.
      &    (options0%output_premin .eq. 1)) then
         write(OUTDOCK_premin, '(a,a,a,a)') 
-     & '  mol#           id_num     flexiblecode  matched    nscored  ',
-     & '  time hac    setnum    matnum   rank charge    elect +  gist',
-     & ' +   vdW + l-l_vdW + psol +  asol + tStrain + mStrain + rec_d',
-     & ' + r_hyd =    Total'
+     & '  mol#           id_num     flexiblecode  matched    nscored ',
+     & '  time hac    setnum    matnum   rank cloud    elect +  gist',
+     & ' +   vdW + psol +  asol + inter + rec_e + rec_d + r_hyd =',
+     & '    Total'
       endif 
 
 c     call doflush(OUTDOCK)
@@ -455,8 +455,7 @@ c     &            match%nmatch, ligscore%numscored,
      &            tempsave, cloudcount, ligscore%pose_es(tempsave), 
      &            ligscore%pose_gi(tempsave), 
      &            ligscore%pose_vs(tempsave),
-     &            ligscore%pose_sym_lj(tempsave),
-     &            ligscore%pose_ps(tempsave), 
+     &            ligscore%pose_ps(tempsave),
      &            ligscore%pose_as(tempsave), 
      &            ligscore%pose_is(tempsave), 
      &            ligscore%pose_rs(tempsave), 
@@ -563,7 +562,6 @@ c     &          ligscore_mini%savedcount
      &            ligscore_mini%pose_es(tempmini),
      &            ligscore_mini%pose_gi(tempmini),
      &            ligscore_mini%pose_vs(tempmini),
-     &            ligscore_mini%pose_sym_lj(tempmini),
      &            ligscore_mini%pose_ps(tempmini),
      &            ligscore_mini%pose_as(tempmini),
      &            ligscore_mini%pose_is(tempmini),
@@ -629,8 +627,7 @@ c     &                match%nmatch, ligscore%numscored,
      &                ligscoreeach%pose_es(tempsave), 
      &                ligscoreeach%pose_gi(tempsave), 
      &                ligscoreeach%pose_vs(tempsave),
-     &                ligscoreeach%pose_sym_lj(tempsave),
-     &                ligscoreeach%pose_ps(tempsave), 
+     &                ligscoreeach%pose_ps(tempsave),
      &                ligscoreeach%pose_as(tempsave), 
      &                ligscoreeach%pose_is(tempsave), 
      &                ligscoreeach%pose_rs(tempsave), 

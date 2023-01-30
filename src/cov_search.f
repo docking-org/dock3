@@ -181,15 +181,15 @@ c     set the bin magnitude for fi1 angle and other dihideral sampling
       call gzopen(fdmol, 'w', molout, istat) !open output ligand file
       !top of main section of OUTDOCK file
 c     write(OUTDOCK, '(a,a,a,a)') 
-c    & '  mol#           id_num     flexiblecode  matched    nscored  ',
+c    & '  mol#           id_num     flexiblecode  matched    nscored ',
 c    & '  time hac    setnum    matnum   rank cloud    elect +  gist',
 c    & ' +   vdW + psol +  asol + inter + rec_e + rec_d + r_hyd =',
 c    & '    Total'
         write(OUTDOCK, '(a,a,a,a)')
-     & '  mol#           id_num     flexiblecode  matched    nscored  ',
+     & '  mol#           id_num     flexiblecode  matched    nscored ',
      & '  time hac    setnum    matnum   rank charge    elect +  gist',
-     & ' +   vdW + l-l_vdW + psol +  asol + tStrain + mStrain + rec_d',
-     & ' + r_hyd =    Total'
+     & ' +   vdW + psol +  asol + tStrain + mStrain + rec_d + r_hyd =',
+     & '    Total'
       call doflush(OUTDOCK)
 
 c     set the bin magnitude for fi1 angle
@@ -443,8 +443,7 @@ c end debug code
      &            ligscore%orientsave(tempsave),
      &            tempsave, cloudcount, ligscore%pose_es(tempsave), 
      &            ligscore%pose_gi(tempsave),
-     &            ligscore%pose_sym_lj(tempsave),
-     &            ligscore%pose_vs(tempsave), 
+     &            ligscore%pose_vs(tempsave),
      &            ligscore%pose_ps(tempsave), 
      &            ligscore%pose_as(tempsave), 
      &            ligscore%pose_is(tempsave), 
