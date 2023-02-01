@@ -14,7 +14,8 @@ c-----------------------------------------------------------------------
 
       subroutine run_search(grids0, phimap0, recdes0, ligdes0, gist0,
      &    solvmap0,rec_des_r0, vdwmap0, options0, allminlimits, 
-     &    allmaxlimits,spheres0, MAXTYV, sra, srb, MAXOR, MAXCTR, fdlig)
+     &    allmaxlimits,spheres0, MAXTYV, sra, srb, MAXOR, MAXCTR,
+     &    fdlig)
 
 
       use phimaptype
@@ -111,8 +112,8 @@ c format lines for output
      &     '(i6,1x,a16,i8,1x,i10,1x,f7.2,1x,a)'
       character (len=*), parameter :: outdockline = '(i6,1x,a16,1x,a16,
      &       1x,i8,1x,i10,1x,f7.2,1x,i3,1x,i9,1x,i9,1x,i6,3x,f7.2,2x,
-     &       f7.2,1x,f7.2,1x,f7.2,f7.2,1x,f7.2,1x,f7.2,1x,f7.2,1x,f7.2,
-     &       1x,f7.2,f10.2)'
+     &       f7.2,1x,f7.2,1x,f7.2,1x,f7.2,1x,f7.2,1x,f7.2,1x,f7.2,1x,
+     &       f7.2,1x,f7.2,1x,f7.2,f10.2)'
 
 c    --- Benjamin Tingle 11/17, testing out signal handling & restart capabilities
       integer SIGUSR1
@@ -200,7 +201,8 @@ c     --- initialize variables ---
 c     open output files for the pre-minimizer
       if ((options0%minimize .eq. 1) .and.
      &    (options0%output_premin .eq. 1)) then
-        open(unit=OUTDOCK_premin, file='OUTDOCK_premin', action='write')
+        open(unit=OUTDOCK_premin, file='OUTDOCK_premin',
+     &      action='write')
         molout_premin = trim(options0%outfil)//'premin.mol2.gz'
         write(OUTDOCK, '(a,a)') 'output file: ', molout_premin
         call gzopen(fdmol_premin, 'w', molout_premin, istat_premin) !open output ligand file
@@ -281,8 +283,8 @@ c       --- read a ligand structure from the dbase ---
 c       check for minimum, maximum number of atoms.
         if ((db2lig%total_heavy_atoms .lt. options0%natmin)
      &      .or. (db2lig%total_heavy_atoms .gt. options0%natmax)) then
-          write(OUTDOCK, outdockerr) molct, db2lig%refcod, match%nmatch,
-     &                   ligscore%numscored, telaps, 'skip_size'
+          write(OUTDOCK, outdockerr) molct, db2lig%refcod,
+     &        match%nmatch, ligscore%numscored, telaps, 'skip_size'
           if ((options0%minimize .eq. 1) .and.
      &        (options0%output_premin .eq. 1)) then
             write(OUTDOCK_premin, outdockerr) molct, db2lig%refcod,
@@ -313,7 +315,8 @@ c this loop is either run once (no clouds) or once for each cloud
             call add_cloud_spheres(cloudcount, tcorr, tcolor, tcount,
      &          db2lig)
           endif
-          call intdis(tcount, tcorr, spheres0%disl, match%dmaxl, MAXPTS)
+          call intdis(tcount, tcorr, spheres0%disl, match%dmaxl,
+     &        MAXPTS)
 c         initialize variables for subgraph generation.
           match%nmatch = 0
           call allocate_match(match, maxor, OUTDOCK)
@@ -533,8 +536,8 @@ c              write(6,*), "Monte Carlo is on"
               ligscore_mini%savedcount = 0
               do tempmini = 1, ligscore%savedcount
                 call run_montecarlo(options0, db2lig, ligscore,
-     &              ligscore_mini, match, match_mini, molct, cloudcount,
-     &              MAXOR, fdmol, tempmini, tempmini,
+     &              ligscore_mini, match, match_mini, molct,
+     &              cloudcount, MAXOR, fdmol, tempmini, tempmini,
      &              atomscore, grids0, vdwmap0, phimap0,
      &              recdes0, ligdes0, gist0, solvmap0,
      &              rec_des_r0, sra, srb, maxtyv,
@@ -586,7 +589,8 @@ c               write(6,*), "minimize is on"
      &             tempsave, db2lig%total_charge, 
      &             ligscore%pose_es(tempsave), 
      &             ligscore%pose_gi(tempsave), 
-     &             ligscore%pose_vs(tempsave), 
+     &             ligscore%pose_vs(tempsave),
+     &             ligscore%pose_sym_lj(tempsave),
      &             ligscore%pose_ps(tempsave), 
      &             ligscore%pose_as(tempsave), 
      &             ligscore%pose_is(tempsave), 
@@ -624,16 +628,16 @@ c                  write(6,*), "nwrite",options0%nwrite
               match_mini%nmatch = match%nmatch
               call allocate_match(match_mini, ligscore%savedcount,
      &            OUTDOCK)
-              call allocate_ligscore(ligscore_mini, ligscore%savedcount,
-     &            OUTDOCK)
+              call allocate_ligscore(ligscore_mini,
+     &            ligscore%savedcount, OUTDOCK)
               ligscore_mini%numscored = ligscore%numscored
               ligscore_mini%savedcount = 0
 c              write(OUTDOCK, '(a16,i6)') 'count: ',
 c     &          ligscore%savedcount
               do tempmini = 1, ligscore%savedcount
                 call run_minimizer(options0, db2lig, ligscore,
-     &              ligscore_mini, match, match_mini, molct, cloudcount,
-     &              MAXOR, fdmol, tempmini, tempmini,
+     &              ligscore_mini, match, match_mini, molct,
+     &              cloudcount, MAXOR, fdmol, tempmini, tempmini,
      &              atomscore, grids0, vdwmap0, phimap0,
      &              recdes0, ligdes0, gist0, solvmap0, 
      &              rec_des_r0, sra, srb, maxtyv,
@@ -700,18 +704,19 @@ c                  write(6,*), "WRITING MOL2 because minimize = 1"
                   if (options0%minimize .eq. 1) then
                       call mol2write(options0, db2lig, ligscore_mini,
      &                   match_mini, molct, cloudcount, MAXOR, fdmol,
-     &                   outcount, outcount, atomscore, grids0, vdwmap0,
-     &                   phimap0, recdes0, ligdes0, gist0, solvmap0,
-     &                   rec_des_r0, sra, srb, maxtyv, allminlimits,
-     &                   allmaxlimits, time1, total_iter)
+     &                   outcount, outcount, atomscore, grids0,
+     &                   vdwmap0, phimap0, recdes0, ligdes0, gist0,
+     &                   solvmap0, rec_des_r0, sra, srb, maxtyv,
+     &                   allminlimits, allmaxlimits, time1, total_iter)
                       final_iter = final_iter + total_iter
                   else if (options0%mc_minimize .eq. 1) then
                       call mol2write(options0, db2lig, ligscore_mini,
      &                   match_mini, molct, cloudcount, MAXOR, fdmol,
-     &                   outcount, outcount, atomscore, grids0, vdwmap0,
-     &                   phimap0, recdes0, ligdes0, gist0, solvmap0,
-     &                   rec_des_r0, sra, srb, maxtyv, allminlimits,
-     &                   allmaxlimits, time1, mc_total_iter)
+     &                   outcount, outcount, atomscore, grids0,
+     &                   vdwmap0, phimap0, recdes0, ligdes0, gist0,
+     &                   solvmap0, rec_des_r0, sra, srb, maxtyv,
+     &                   allminlimits, allmaxlimits, time1,
+     &                   mc_total_iter)
                       final_iter = final_iter + mc_total_iter
                   endif
                 endif
@@ -816,3 +821,4 @@ c
 c       Copyright (C) 1991 Regents of the University of California
 c                         All Rights Reserved.
 c
+
