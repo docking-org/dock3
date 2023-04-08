@@ -144,6 +144,9 @@ c       logical :: check_clash ! internal distance clashes will be checked and f
         integer :: k_clusters ! number of spheres clusters to read in [default 1]
 
 c       symmetry options
+        real, dimension(3, 3) :: rot_mat !symmetry op rotation matrix
+        real, dimension(3) :: transl_vec !symmetry op translation vector
+        character (len=255) :: sym_aff_file
         real :: sym_thresh !control parameter (the fraction of LJ potential well that indicates sym fail)
         real :: max_lig_lig_vdw
         real :: scale_lig_lig_vdw

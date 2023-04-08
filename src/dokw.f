@@ -653,6 +653,9 @@ c     SIMPLEX MINIMIZATION
         if (nf .lt. 1) goto 940
         read (args, *) options0%iseed
 c symmetry parameters
+      else if (keywrd .eq. 'sym_affine_file') then
+        if (nf .lt. 1) goto 940
+        read(args, *) trim(options0%sym_aff_file)
       else if (keywrd .eq. 'sym_dist_thresh') then
         if (nf .lt. 1) goto 940
         read(args, *) options0%sym_thresh

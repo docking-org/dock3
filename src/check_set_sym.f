@@ -9,6 +9,7 @@ c pair of atoms in pre- and post-symmetry op sets.
 c returns .true. immediately if any pair is above the threshold energy.
 c returns .false. if all pass.
       function set_fails_symmetry_op(sym_vdw, set, db2lig,
+     &    rot_mat, transl_vec,
      &    sym_thresh, max_lig_lig_vdw, maxtyv, sra, srb, curmatch,
      &    match, maxor)
      &    result(fails_check)
@@ -19,6 +20,8 @@ c returns .false. if all pass.
 
       integer, intent(in) :: set
       type(db2), intent(inout) :: db2lig !ligand information
+      real, dimension(3, 3), intent(in) :: rot_mat !symmetry op rotation matrix
+      real, dimension(3), intent(in) :: transl_vec !symmetry op translation vector
       real, intent(in) :: sym_thresh !distance threshold provided by user in INDOCK
       integer, intent(in) :: maxtyv !how many vdw atom types there are
       real, intent(in) :: sra(maxtyv), srb(maxtyv) !square roots of vdw types
@@ -29,9 +32,6 @@ c returns .false. if all pass.
       ! XXX: Doesn't play nice with GFortran (TS)
       !logical, intent(out) :: fails_check
       logical :: fails_check
-
-      real, dimension(3, 3) :: rot_mat !symmetry op rotation matrix
-      real, dimension(3) :: transl_vec !symmetry op translation vector
 
       real dist_thresh !distance below which constraint fails; needed for constraint #1 or #3
       !real energy_thresh !energy above which constraint fails; needed for constraint #2 only
@@ -55,13 +55,6 @@ c returns .false. if all pass.
       real lj_pot  !lennard-jones potential
 
       real, intent(inout) ::  sym_vdw  !running total LJ potential for a symmetry mate pair
-
-      rot_mat = transpose(reshape((/ 
-     &  1., 0.019, 0.,
-     &  -0.019, 1., 0.,
-     &  0., 0., 1.
-     &  /), shape(rot_mat)))
-      transl_vec = (/ -2.238, 2.266, 4.747 /)
 
       sym_vdw = 0.0
 

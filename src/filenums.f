@@ -8,6 +8,7 @@ c opportunity to be understood
       implicit none
 
       integer, parameter :: MATCHSPH = 1 ! the matching sphere file for the receptor, has colors
+      integer, parameter :: SYMFILE = 2 ! the affine transformation file for symmetry operation
       integer, parameter :: INDOCK  = 51! the INDOCK file, keywords & parameters to use for docking
       integer, parameter :: OUTDOCK = 6! the outdock file
       integer, parameter :: OUTDOCK_premin = 7! the premin outdock file 

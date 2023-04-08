@@ -7,7 +7,7 @@ c and flexible receptor scoring
       contains
 
       subroutine calc_score_sets(current_match, dock_status, 
-     &    setstart, setend, db2lig, options0, ligscore, ligscoreeach, 
+     &    setstart, setend, db2lig, options0, ligscore, ligscoreeach,
      &    grids0, vdwmap0, phimap0, recdes0, ligdes0, gist0, solvmap0,
      &    rec_des_r0, match,
      &    allminlimits, allmaxlimits,
@@ -304,7 +304,8 @@ c     &                NOTCHECKED) then !if it hasn't been checked already
 c                  endif
                 enddo
                 fails_sym_check = set_fails_symmetry_op(sym_vdw,
-     &              tempset, db2lig, options0%sym_thresh,
+     &              tempset, db2lig, options0%rot_mat,
+     &              options0%transl_vec, options0%sym_thresh,
      &              options0%max_lig_lig_vdw, maxtyv, sra, srb,
      &              current_match, match, maxor)
                 if (fails_sym_check .eqv. .true.) then

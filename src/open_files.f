@@ -1,7 +1,8 @@
 c Open (some) files, mostly the non-grid files.
 c
 
-      subroutine open_files(options0, spheres0, MAXTYV, sra, srb, fdlig)
+      subroutine open_files(options0, spheres0, MAXTYV, sra, srb,
+     &    fdlig)
 
       use errorformats
       use optionstype
@@ -16,7 +17,9 @@ c
       real, dimension(MAXTYV), intent(inout) :: sra, srb
       integer (kind=8), intent(inout) :: fdlig !ligand file handle
 
-      integer pos1, pos2, pos3, lenwrd
+      character (len=20) identifier  !sym affine file line identifier
+      real value1, value2, value3  !sym affine file values
+
       integer nflds, nxtfld, nxtsp
       character (len=80) line
       integer istat,istat2,istat3
@@ -33,6 +36,29 @@ c
       call gzopen(fdlig, 'r', options0%ligfil, istat)
       if (istat .ne. 0) then !problem opening ligand file
         goto 980
+      endif
+
+      !sym affine file
+      if (options0%sym_aff_file) then
+        open(SYMFILE, file=options0%sym_aff_file, status='old',
+     &     err=1001, action='read')
+        do i = 1, 4
+          read(SYMFILE, *) identifier, value1, value2, value3
+          select case (trim(identifier))
+            case ("rot_mat_row_1")
+                options0%rot_mat(1, :) = (/ value1, value2, value3 /)
+            case ("rot_mat_row_2")
+                options0%rot_mat(2, :) = (/ value1, value2, value3 /)
+            case ("rot_mat_row_3")
+                options0%rot_mat(3, :) = (/ value1, value2, value3 /)
+            case ("transl_vec")
+                options0%transl_vec = (/ value1, value2, value3 /)
+            case default  ! Handle unexpected identifier case
+              goto 1002
+          end select
+        end do
+      else
+        goto 1001
       endif
 
 c     sphere cluster file
@@ -53,6 +79,14 @@ c     sphere cluster file
       stop
 
  1000 write(OUTDOCK, HALT1) 'Error opening sphere cluster file'
+      write(OUTDOCK, HALT0)
+      stop
+
+ 1001 write(OUTDOCK, HALT1) 'Error opening symmetry affine file'
+      write(OUTDOCK, HALT0)
+      stop
+
+ 1002 write(OUTDOCK, HALT1) 'Error processing symmetry affine file'
       write(OUTDOCK, HALT0)
       stop
 
