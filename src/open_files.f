@@ -40,27 +40,23 @@ c
       endif
 
       !sym affine file
-      if (options0%sym_aff_file) then
-        open(SYMFILE, file=options0%sym_aff_file, status='old',
-     &     err=1001, action='read')
-        do i = 1, 4
-          read(SYMFILE, *) identifier, value1, value2, value3
-          select case (trim(identifier))
-            case ("rot_mat_row_1")
-                options0%rot_mat(1, :) = (/ value1, value2, value3 /)
-            case ("rot_mat_row_2")
-                options0%rot_mat(2, :) = (/ value1, value2, value3 /)
-            case ("rot_mat_row_3")
-                options0%rot_mat(3, :) = (/ value1, value2, value3 /)
-            case ("transl_vec")
-                options0%transl_vec = (/ value1, value2, value3 /)
-            case default  ! Handle unexpected identifier case
-              goto 1002
-          end select
-        end do
-      else
-        goto 1001
-      endif
+      open(SYMFILE, file=options0%sym_aff_file, status='old',
+     &   err=1001, action='read')
+      do i = 1, 4
+        read(SYMFILE, *) identifier, value1, value2, value3
+        select case (trim(identifier))
+          case ("rot_mat_row_1")
+              options0%rot_mat(1, :) = (/ value1, value2, value3 /)
+          case ("rot_mat_row_2")
+              options0%rot_mat(2, :) = (/ value1, value2, value3 /)
+          case ("rot_mat_row_3")
+              options0%rot_mat(3, :) = (/ value1, value2, value3 /)
+          case ("transl_vec")
+              options0%transl_vec = (/ value1, value2, value3 /)
+          case default  ! Handle unexpected identifier case
+            goto 1002
+        end select
+      end do
 
 c     sphere cluster file
       open(MATCHSPH, file=options0%clufil, status='old', err=1000, 
