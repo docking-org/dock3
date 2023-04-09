@@ -17,6 +17,7 @@ c
       real, dimension(MAXTYV), intent(inout) :: sra, srb
       integer (kind=8), intent(inout) :: fdlig !ligand file handle
 
+      integer i
       character (len=20) identifier  !sym affine file line identifier
       real value1, value2, value3  !sym affine file values
 
