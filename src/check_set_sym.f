@@ -85,10 +85,8 @@ c      enddo
           enddo
 
           !apply symmetry operation to atom
-          do c = 1, 3
-            xyz_j_post_sym(c) = dot_product(xyz_j_pre_sym,
-     &          rot_mat(c, :)) + transl_vec(c)
-          enddo
+          xyz_j_post_sym = matmul(rot_mat, xyz_j_pre_sym)
+     &      + transl_vec
 
 c          write(6,*) "tempconf_j=", tempconf_j
 c          write(6,*) "tempatom_j=", tempatom_j

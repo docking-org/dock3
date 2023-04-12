@@ -46,11 +46,11 @@ c
         read(SYMFILE, *) identifier, value1, value2, value3
         select case (trim(identifier))
           case ("rot_mat_row_1")
-              options0%rot_mat(:, 1) = (/ value1, value2, value3 /)
+              options0%rot_mat(1, :) = (/ value1, value2, value3 /)
           case ("rot_mat_row_2")
-              options0%rot_mat(:, 2) = (/ value1, value2, value3 /)
+              options0%rot_mat(2, :) = (/ value1, value2, value3 /)
           case ("rot_mat_row_3")
-              options0%rot_mat(:, 3) = (/ value1, value2, value3 /)
+              options0%rot_mat(3, :) = (/ value1, value2, value3 /)
           case ("transl_vec")
               options0%transl_vec = (/ value1, value2, value3 /)
           case default  ! Handle unexpected identifier case
