@@ -176,8 +176,8 @@ c   --- initialize signal handler (Ben) ---
 ! if restart file is not found, we continue normal DOCK operations here
 999   signalflag = 0
       SIGUSR1 = 10
-      ret = signal(SIGUSR1, signalhandler) ! for gfortran
-      !ret = signal(SIGUSR1, signalhandler, -1) ! for portland group
+      !ret = signal(SIGUSR1, signalhandler) ! for gfortran
+      ret = signal(SIGUSR1, signalhandler, -1) ! for portland group
 
 c     --- initialize variables ---
       call allocate_ligscore(ligscore, options0%nsav, OUTDOCK)
