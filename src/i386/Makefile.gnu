@@ -7,7 +7,8 @@ F77 = gfortran
 CC = gcc
 GPROF = gprof
 
-F_VERSION=f2003
+#F_VERSION=f2003
+F_VERSION=legacy  # this is necessary for Docker to work due to witnessed type mismatch errors (e.g., real vs. int) checked by later versions
 
 # === OPTIMIZATION FLAGS ===
 # Optimizations for specific 32b/64b targets
