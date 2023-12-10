@@ -1,0 +1,32 @@
+Bootstrap: docker
+From: ubuntu:latest
+
+%setup
+    #
+    mkdir -p /tmp/dock2er/src
+    rsync -ar src/ /tmp/dock2er/src
+    
+%post
+    # Install necessary packages
+    apt-get update && apt-get install -y \
+        gfortran \
+        zlib1g-dev \
+        make
+    rm -rf /var/lib/apt/lists/*
+
+    # Compile the DOCK program
+    export DOCK_SRC=/tmp/dock2er/src
+    cd $DOCK_SRC/libfgz && COMPILER=gnu make clean && COMPILER=gnu make
+    cd $DOCK_SRC/i386 && COMPILER=gnu make clean && COMPILER=gnu make && COMPILER=gnu make
+    
+    #
+    #cp $DOCK_SRC/i386/dock64 dock2er
+
+%environment
+    export RUNDIR="."
+    export DOCK_SRC=/tmp/dock2er/src
+
+%runscript
+    cd $RUNDIR && $DOCK_SRC/i386/dock64 INDOCK
+
+
