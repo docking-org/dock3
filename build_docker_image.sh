@@ -1,4 +1,4 @@
 #!/bin/sh
 
-docker build -t dock3 .
+docker build -t dock3r .
 

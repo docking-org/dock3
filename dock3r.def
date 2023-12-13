@@ -3,8 +3,8 @@ From: ubuntu:latest
 
 %setup
     #
-    mkdir -p /tmp/dock2er/src
-    rsync -ar src/ /tmp/dock2er/src
+    mkdir -p /tmp/dock3r/src
+    rsync -ar src/ /tmp/dock3r/src
     
 %post
     # Install necessary packages
@@ -15,16 +15,16 @@ From: ubuntu:latest
     rm -rf /var/lib/apt/lists/*
 
     # Compile the DOCK program
-    export DOCK_SRC=/tmp/dock2er/src
+    export DOCK_SRC=/tmp/dock3r/src
     cd $DOCK_SRC/libfgz && COMPILER=gnu make clean && COMPILER=gnu make
     cd $DOCK_SRC/i386 && COMPILER=gnu make clean && COMPILER=gnu make && COMPILER=gnu make
     
     #
-    #cp $DOCK_SRC/i386/dock64 dock2er
+    #cp $DOCK_SRC/i386/dock64 dock3r
 
 %environment
     export RUNDIR="."
-    export DOCK_SRC=/tmp/dock2er/src
+    export DOCK_SRC=/tmp/dock3r/src
 
 %runscript
     cd $RUNDIR && $DOCK_SRC/i386/dock64 INDOCK
