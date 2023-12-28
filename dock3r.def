@@ -3,9 +3,10 @@ From: ubuntu:latest
 
 %setup
     #
-    mkdir -p /tmp/dock3r/src
-    rsync -ar src/ /tmp/dock3r/src
-    
+    TMP_DOCK3R=/tmp/dock3r
+    mkdir -p $TMP_DOCK3R
+    rsync -ar src/ $TMP_DOCK3R  
+ 
 %post
     # Install necessary packages
     apt-get update && apt-get install -y \
@@ -14,19 +15,45 @@ From: ubuntu:latest
         make
     rm -rf /var/lib/apt/lists/*
 
+    TMP_DOCK3R=/tmp/dock3r
+
+    DOCK_SRC=/dock3r/src
+    
+    mkdir -p $DOCK_SRC
+    cp -r $TMP_DOCK3R/src/* $DOCK_SRC
+    ls $DOCK_SRC
+
     # Compile the DOCK program
-    export DOCK_SRC=/tmp/dock3r/src
     cd $DOCK_SRC/libfgz && COMPILER=gnu make clean && COMPILER=gnu make
     cd $DOCK_SRC/i386 && COMPILER=gnu make clean && COMPILER=gnu make && COMPILER=gnu make
     
     #
-    #cp $DOCK_SRC/i386/dock64 dock3r
+    export WORKING_DIR=/dock3r/working
+    mkdir -p $WORKING_DIR
+    
 
 %environment
-    export RUNDIR="."
-    export DOCK_SRC=/tmp/dock3r/src
+    DOCK_SRC=/dock3r/src
+    export DOCK_EXEC=$DOCK_SRC/i386/dock64
+
 
 %runscript
-    cd $RUNDIR && $DOCK_SRC/i386/dock64 INDOCK
+    if [ -z "$RUNDIR" ]; then
+        echo "RUNDIR variable is not set."
+        exit 1
+    fi
+    if [ -z "$INDOCK" ]; then
+        echo "INDOCK variable is not set."
+        exit 2
+    fi
+    if ! [ -f "$DOCK_EXEC" ]; then
+        echo "dock3 executable not found: $DOCK_EXEC"
+        echo "$(ls /dock3r )"
+        echo "$(ls /dock3r/src/i386 )"
+        echo "test"
+        exit 3
+    fi
+    cd $RUNDIR
+    $DOCK_EXEC $INDOCK
 
 
