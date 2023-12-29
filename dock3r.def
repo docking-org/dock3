@@ -4,8 +4,9 @@ From: ubuntu:latest
 %setup
     #
     TMP_DOCK3R=/tmp/dock3r
-    mkdir -p $TMP_DOCK3R
-    rsync -ar src/ $TMP_DOCK3R  
+    TMP_DOCK3R_SRC=$TMP_DOCK3R/src
+    mkdir -p $TMP_DOCK3R_SRC
+    rsync -a src/ $TMP_DOCK3R_SRC
  
 %post
     # Install necessary packages
@@ -15,13 +16,11 @@ From: ubuntu:latest
         make
     rm -rf /var/lib/apt/lists/*
 
+    #
     TMP_DOCK3R=/tmp/dock3r
-
-    DOCK_SRC=/dock3r/src
-    
+    DOCK_SRC=/dock3r/src 
     mkdir -p $DOCK_SRC
     cp -r $TMP_DOCK3R/src/* $DOCK_SRC
-    ls $DOCK_SRC
 
     # Compile the DOCK program
     cd $DOCK_SRC/libfgz && COMPILER=gnu make clean && COMPILER=gnu make
@@ -30,12 +29,10 @@ From: ubuntu:latest
     #
     export WORKING_DIR=/dock3r/working
     mkdir -p $WORKING_DIR
-    
 
 %environment
     DOCK_SRC=/dock3r/src
     export DOCK_EXEC=$DOCK_SRC/i386/dock64
-
 
 %runscript
     if [ -z "$RUNDIR" ]; then
@@ -55,5 +52,4 @@ From: ubuntu:latest
     fi
     cd $RUNDIR
     $DOCK_EXEC $INDOCK
-
 
