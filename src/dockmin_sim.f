@@ -162,31 +162,42 @@ c     initialize first simplex vertex to starting position:
       irest = 0
       total_iterations = 0
 
-      !initialize the random generator
-      ! get the size of the seed vector and allocate it
-      ! note that this vector will be differnt lenth depending on the
-      ! compiler. e.g. gfortran, length 8; pgf95, length 34
+      ! initialize the random number generator
       if ( .not. options0%allocated_seeds ) then
+         ! get the size of the seed vector and allocate it
+         ! note that this vector will be differnt lenth depending on the
+         ! compiler. e.g. gfortran, length 8; pgf95, length 34
          call random_seed(size=n)
          allocate(options0%seeds(n))
-         ! get a random seed vector form the random_seed function
-         call random_seed(get=options0%seeds)
-c        ! set the frist element of the random seed vector to that integer
-c        options0%seeds(1) = options0%iseed
-c        rand_val = 100000 ! I tried different values and this seemed resonable
-c        ! each value of the array needs to be different. 
-c        do i = 1,n
-c            options0%seeds(i) = i * (rand_val - options0%iseed) ! this way of generating values to populate the array behaved well
-         ! each value of the array needs to be different. 
-         do i = 1,n
-             options0%seeds(i) = options0%seeds(i) - options0%iseed ! subtract the seed from each value
-         enddo
-c        enddo
+
+         ! Initialize the seed array with user-provided scalar value
+         options0%seeds = options0%iseed  ! sets every entry to iseed
+         call random_seed(put=options0%seeds)
+
+         ! 'Prime' the generator by generating and discarding a series of random numbers
+         ! This serves to advance the RNG to a more random state
+         do i = 1, 100  ! Arbitrary number of times to prime
+             call random_number(random_num)
+         end do
+
+         ! Assign seed array from seed int to get a higher entropy state
+         do i = 1, n
+             call random_number(random_num)
+             ! scale by highest 32-bit integer: 2147483647
+             options0%seeds(i) = int(random_num * 2147483647)
+         end do
+
+         ! Reinitialize the random number generator with the new seed array
+         call random_seed(put=options0%seeds)
          options0%allocated_seeds = .true.
+
+         ! Prime new generator as before
+         do i = 1, 100  ! Arbitrary number of times to prime
+             call random_number(random_num)
+         end do
       end if
-      ! pass this modifed seed vector to the random seed function
-      call random_seed(put=options0%seeds)
-      ! this seed will now be used to generate random numbers
+
+
 c     print *, 'Initialize the random generator'
 
 c      *********************************************************
