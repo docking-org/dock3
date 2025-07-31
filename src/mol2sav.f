@@ -12,18 +12,18 @@ c it needs an explicit number of spaces (e.g. 1x instead of x)
 c ran %s/,x/,1x/g To fix
 
 c these are format lines for mol2 files
-! 1020 format('##########',1x,a20,':',1x,a80) !dock6 mol2 file/ chimera viewdock
+! 1020 format('#',1x,a20,':',1x,a80) !dock6 mol2 file/ chimera viewdock
       character (len=*), parameter :: MOL2A = 
-     &    "('##########',1x,a20,':',1x,a80)" !dock6 mol2 file/ chimera viewdock
-! 1030 format('##########',1x,a20,':',1x,a20) !dock6 mol2 file/ chimera viewdock
+     &    "('#',1x,a5,':',1x,a80)" !dock6 mol2 file/ chimera viewdock
+! 1030 format('#',1x,a20,':',1x,a20) !dock6 mol2 file/ chimera viewdock
       character (len=*), parameter :: MOL2B = 
-     &    "('##########',1x,a20,':',1x,a20)" !dock6 mol2 file/ chimera viewdock
-! 1040 format('##########',1x,a20,':',1x,i20) !integer
+     &    "('#',1x,a5,':',1x,a20)" !dock6 mol2 file/ chimera viewdock
+! 1040 format('#',1x,a20,':',1x,i10) !integer
       character (len=*), parameter :: MOL2I = 
-     &    "('##########',1x,a20,':',1x,i20)" !integer
-! 1050 format('##########',1x,a20,':',1x,f20.6) !compatibility
+     &    "('#',1x,a9,':',1x,i10)" !integer
+! 1050 format('#',1x,a20,':',1x,f10.2) !compatibility
       character (len=*), parameter :: MOL2F = 
-     &    "('##########',1x,a20,':',1x,f20.6)" !floating point?
+     &    "('#',1x,a12,':',1x,f10.2)" !floating point?
 !lines for writing out per atom scores
       character (len=*), parameter :: MOL2ASD = !mol2 atom score data
      &    "('#',1x,i3,1x,7(f7.2,1x),f10.2,1x,2(f7.2,1x))" 
@@ -38,16 +38,16 @@ c these are format lines for mol2 files
 ! 1300 format(i5,1x,i5,1x,i5,1x,i5,1x,i5) !atom, bond, 0,0,0
       character (len=*), parameter :: MOL2I5 = 
      &    "(i5,1x,i5,1x,i5,1x,i5,1x,i5)" !atom, bond, 0,0,0
-! 1400 format(1x,i6,1x,a4,4x,f10.4,1x,f10.4,1x,f10.4,
-!     &        1x,a5,1x,i6,10x,f7.4) !atom
+! 1400 format(1x,i6,1x,a4,4x,f10.2,1x,f10.2,1x,f10.2,
+!     &        1x,a5,1x,i6,10x,f7.2) !atom
       character (len=*), parameter :: MOL2ATOM =
-     &    "(1x,i6,1x,a4,4x,f10.4,1x,f10.4,1x,f10.4,
-     &    1x,a5,1x,i6,2x,a4,2x,f7.4)" !atom  ! modifed to wite out residue names
-!    &    1x,a5,1x,i6,10x,f7.4)" !atom
+     &    "(1x,i6,1x,a4,4x,f10.2,1x,f10.2,1x,f10.2,
+     &    1x,a5,1x,i6,2x,a4,2x,f7.2)" !atom  ! modifed to wite out residue names
+!    &    1x,a5,1x,i6,10x,f7.2)" !atom
 ! 1500 format(i6,i5,i5,1x,a2) !bond
       character (len=*), parameter :: MOL2BOND = 
      &    "(i6,i5,i5,1x,a2)" !bond
       character (len=*), parameter :: MOL2X3 = 
-     &    "('##########',1x,a20,':',1x,f10.4,1x,f10.4,1x,f10.4)" !3 coordinates
+     &    "('#',1x,a4,':',1x,f10.2,1x,f10.2,1x,f10.2)" !3 coordinates
 
       end module mol2sav

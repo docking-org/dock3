@@ -118,21 +118,21 @@ c       call doflush(6)
        !call doflush(6)
       !write(molbuf, MOL2AB) '######## MINIMIZATION: no'
        write(molbuf, MOL2B) 'Name', db2lig%refcod
+c       call gzwrite(fdmol, molbuf, istat)
+c       write(molbuf, MOL2B) 'Protonation', db2lig%protcod
+c       call gzwrite(fdmol, molbuf, istat)
+c       write(molbuf, MOL2A) 'SMILES', db2lig%smiles
+c       call gzwrite(fdmol, molbuf, istat)
+c       write(molbuf, MOL2A) 'Long Name', db2lig%molname
+c       call gzwrite(fdmol, molbuf, istat)
+c       write(molbuf, MOL2A) 'FlexRecCode', ligscore%pose_reccode(count1)
        call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2B) 'Protonation', db2lig%protcod
+c       write(molbuf, MOL2I) 'Number', lignumber
+c       call gzwrite(fdmol, molbuf, istat)
+       write(molbuf, MOL2A) 'File', options0%ligfil
        call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2A) 'SMILES', db2lig%smiles
-       call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2A) 'Long Name', db2lig%molname
-       call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2A) 'FlexRecCode', ligscore%pose_reccode(count1)
-       call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2I) 'Number', lignumber
-       call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2A) 'Ligand Source File', options0%ligfil
-       call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2I) 'Rank', outrank
-       call gzwrite(fdmol, molbuf, istat)
+c       write(molbuf, MOL2I) 'Rank', outrank
+c       call gzwrite(fdmol, molbuf, istat)
        write(molbuf, MOL2I) 'Setnum', setcount
        call gzwrite(fdmol, molbuf, istat)
        write(molbuf, MOL2I) 'Matchnum', matchnum
@@ -154,65 +154,84 @@ c      ! spheres.
          call gzwrite(fdmol, molbuf, istat)
        enddo
 
-       write(molbuf, MOL2I) 'Cloud', cloudnum
-       call gzwrite(fdmol, molbuf, istat)
+c       write(molbuf, MOL2I) 'Cloud', cloudnum
+c       call gzwrite(fdmol, molbuf, istat)
       !write(molbuf, MOL2F) 'Partition Function', partfunc
       !call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2F) 'Electrostatic', ligscore%pose_es(count1)
+       write(molbuf, MOL2F) 'Elec', ligscore%pose_es(count1)
        call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2F) 'Gist', ligscore%pose_gi(count1)
+c       write(molbuf, MOL2F) 'Gist', ligscore%pose_gi(count1)
+c       call gzwrite(fdmol, molbuf, istat)
+       write(molbuf, MOL2F) 'VDW', ligscore%pose_vs(count1)
        call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2F) 'Van der Waals', ligscore%pose_vs(count1)
-       call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2F) 'Ligand Polar Desolv', 
+       write(molbuf, MOL2F) 'LigPDesolv', 
      &    ligscore%pose_ps(count1)
        call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2F) 'Ligand Apolar Desolv', 
+       write(molbuf, MOL2F) 'LigApDesolv', 
      &    ligscore%pose_as(count1)
        call gzwrite(fdmol, molbuf, istat)
 c       write(molbuf, MOL2F) 'Internal Energy', ligscore%pose_is(count1)
-       write(molbuf, MOL2F) 'Total Strain', ligscore%pose_is(count1)
+       write(molbuf, MOL2F) 'T Strain', ligscore%pose_is(count1)
        call gzwrite(fdmol, molbuf, istat)
 c       write(molbuf, MOL2F) 'Receptor Energy', ligscore%pose_rs(count1)
-       write(molbuf, MOL2F) 'Max Strain', ligscore%pose_rs(count1)
+       write(molbuf, MOL2F) 'M Strain', ligscore%pose_rs(count1)
        call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2F) 'Receptor Desolvation', 
-     &    ligscore%pose_rd(count1)
-       call gzwrite(fdmol, molbuf, istat)
-       write(molbuf, MOL2F) 'Receptor Hydrophobic', 
-     &    ligscore%pose_hs(count1)
-       call gzwrite(fdmol, molbuf, istat)
+c       write(molbuf, MOL2F) 'Receptor Desolvation', 
+c     &    ligscore%pose_rd(count1)
+c       call gzwrite(fdmol, molbuf, istat)
+c       write(molbuf, MOL2F) 'Receptor Hydrophobic', 
+c     &    ligscore%pose_hs(count1)
+c       call gzwrite(fdmol, molbuf, istat)
        write(molbuf, MOL2F) 'Total Energy', ligscore%pose_score(count1)
        call gzwrite(fdmol, molbuf, istat)
        write(molbuf, MOL2F) 'Ligand Charge', db2lig%total_charge
        call gzwrite(fdmol, molbuf, istat)
-       do arbcount = 1, db2lig%mlines - 4
-        write(molbuf, MOL2A) 'Arbitrary', db2lig%arbitrary(arbcount)
+c       do arbcount = 1, db2lig%mlines - 4
+c        write(molbuf, MOL2A) 'Arbitrary', db2lig%arbitrary(arbcount)
+c        call gzwrite(fdmol, molbuf, istat)
+c       enddo
+c       write(molbuf, MOL2F) 'Ligand Energy', 
+c     &    db2lig%set_energy(setcount)
+c       call gzwrite(fdmol, molbuf, istat)
+
+      
+c      Zack edit: print per atom scores but total scores only
+c      instead of all score components
+       if (options0%per_atom_scores) then
+        write(molbuf, '(a,a)') '# Per atom total score:' !write header
         call gzwrite(fdmol, molbuf, istat)
-       enddo
-       write(molbuf, MOL2F) 'Ligand Energy', 
-     &    db2lig%set_energy(setcount)
-       call gzwrite(fdmol, molbuf, istat)
-       if (options0%per_atom_scores) then !have to write out scores for each atom
-        write(molbuf, '(a,a)') '# num electro vdwattr vdwrepu polsolv ',
-     &       'apolsol rdesolv rhydroe totalscore fullpol fullapo' !write header
-        call gzwrite(fdmol, molbuf, istat)
-      !write(*,*) "I AM HERE writemol2"
-        do atomcount = 1, db2lig%total_atoms
-          write(molbuf, MOL2ASD) atomcount, 
-     &        atomscore%atom_es(atomcount), 
-     &        atomscore%atom_vas(atomcount), 
-     &        atomscore%atom_vrs(atomcount), 
-     &        atomscore%atom_ps(atomcount), 
-     &        atomscore%atom_as(atomcount), 
-     &        atomscore%atom_rd(atomcount),
-     &        atomscore%atom_hs(atomcount), 
-     &        atomscore%atom_score(atomcount), 
-     &        -db2lig%atom_polsolv(atomcount), !these are - since full score
-     &        -db2lig%atom_apolsolv(atomcount) !is solvation, we want desolv
-          call gzwrite(fdmol, molbuf, istat)
-        enddo
+
+	   do atomcount = 1, db2lig%total_atoms
+	    write(molbuf,'(a,f7.2)') '# ', atomscore%atom_score(atomcount)
+	    call gzwrite(fdmol, molbuf, istat)
+
+	   enddo
        endif
+
+c      OLD CODE:
+c
+c        if (options0%per_atom_scores) then !have to write out scores for each atom
+c         write(molbuf, '(a,a)') '# num electro vdwattr vdwrepu polsolv ',
+c      &       'apolsol rdesolv rhydroe totalscore fullpol fullapo' !write header
+c         call gzwrite(fdmol, molbuf, istat)
+c       !write(*,*) "I AM HERE writemol2"
+c         do atomcount = 1, db2lig%total_atoms
+c           write(molbuf, MOL2ASD) atomcount, 
+c      &        atomscore%atom_es(atomcount), 
+c      &        atomscore%atom_vas(atomcount), 
+c      &        atomscore%atom_vrs(atomcount), 
+c      &        atomscore%atom_ps(atomcount), 
+c      &        atomscore%atom_as(atomcount), 
+c      &        atomscore%atom_rd(atomcount),
+c      &        atomscore%atom_hs(atomcount), 
+c      &        atomscore%atom_score(atomcount), 
+c      &        -db2lig%atom_polsolv(atomcount), !these are - since full score
+c      &        -db2lig%atom_apolsolv(atomcount) !is solvation, we want desolv
+c           call gzwrite(fdmol, molbuf, istat)
+c         enddo
+c        endif
+c      
+     
       !write(*,*) "I AM HERE writemol2"
        write(molbuf, MOL280) " " !empty line
        call gzwrite(fdmol, molbuf, istat)
@@ -356,40 +375,40 @@ c           call doflush(6)
           call gzwrite(fdmol, molbuf, istat)
           write(molbuf, MOL2B) 'Name', db2lig%refcod
           call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2B) 'Protonation', db2lig%protcod
+c          write(molbuf, MOL2B) 'Protonation', db2lig%protcod
+c          call gzwrite(fdmol, molbuf, istat)
+c          write(molbuf, MOL2A) 'SMILES', db2lig%smiles
+c          call gzwrite(fdmol, molbuf, istat)
+c          write(molbuf, MOL2A) 'Long Name', db2lig%molname
+c          call gzwrite(fdmol, molbuf, istat)
+c          write(molbuf, MOL2A) 'FlexRecCode',
+c     &             ligscore%pose_reccode(count1)
+c          call gzwrite(fdmol, molbuf, istat)
+c          write(molbuf, MOL2I) 'Number', lignumber
+c          call gzwrite(fdmol, molbuf, istat)
+          write(molbuf, MOL2A) 'File', options0%ligfil
           call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2A) 'SMILES', db2lig%smiles
-          call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2A) 'Long Name', db2lig%molname
-          call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2A) 'FlexRecCode',
-     &             ligscore%pose_reccode(count1)
-          call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2I) 'Number', lignumber
-          call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2A) 'Ligand Source File', options0%ligfil
-          call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2I) 'Rank', outrank
-          call gzwrite(fdmol, molbuf, istat)
+c          write(molbuf, MOL2I) 'Rank', outrank
+c          call gzwrite(fdmol, molbuf, istat)
           write(molbuf, MOL2I) 'Setnum', setcount
           call gzwrite(fdmol, molbuf, istat)
           write(molbuf, MOL2I) 'Matchnum', matchnum
           call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2I) 'Cloud', cloudnum
-          call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2F) 'Electrostatic',
+c          write(molbuf, MOL2I) 'Cloud', cloudnum
+c          call gzwrite(fdmol, molbuf, istat)
+          write(molbuf, MOL2F) 'Elec',
      &           setes
           call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2F) 'Gist',
-     &          setgi
-          call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2F) 'Van der Waals',
+c          write(molbuf, MOL2F) 'Gist',
+c     &          setgi
+c          call gzwrite(fdmol, molbuf, istat)
+          write(molbuf, MOL2F) 'VDW',
      &         setvs
           call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2F) 'Ligand Polar Desolv',
+          write(molbuf, MOL2F) 'LPDesolv',
      &          setps
           call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2F) 'Ligand Apolar Desolv',
+          write(molbuf, MOL2F) 'LigApDesolv',
      &         setas
           call gzwrite(fdmol, molbuf, istat)
           write(molbuf, MOL2F) 'Internal Energy',
@@ -398,47 +417,63 @@ c           call doflush(6)
           write(molbuf, MOL2F) 'Receptor Energy',
      &             setrs
           call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2F) 'Receptor Desolvation',
-     &              setrd
-          call gzwrite(fdmol, molbuf, istat)
-          write(molbuf, MOL2F) 'Receptor Hydrophobic',
-     &         seths
-          call gzwrite(fdmol, molbuf, istat)
+c          write(molbuf, MOL2F) 'Receptor Desolvation',
+c     &              setrd
+c          call gzwrite(fdmol, molbuf, istat)
+c          write(molbuf, MOL2F) 'Receptor Hydrophobic',
+c     &         seths
+c          call gzwrite(fdmol, molbuf, istat)
           write(molbuf, MOL2F) 'Total Energy',
      &              setscore
           call gzwrite(fdmol, molbuf, istat)
           write(molbuf, MOL2F) 'Ligand Charge', db2lig%total_charge
           call gzwrite(fdmol, molbuf, istat)
-          do arbcount = 1, db2lig%mlines - 4
-                write(molbuf, MOL2A) 'Arbitrary',
-     &                    db2lig%arbitrary(arbcount)
-                call gzwrite(fdmol, molbuf, istat)
-          enddo
-          write(molbuf, MOL2F) 'Ligand Energy',
-     &        db2lig%set_energy(setcount)
-          call gzwrite(fdmol, molbuf, istat)
-          if (options0%per_atom_scores) then !have to write out scores for each atom
-                write(molbuf, '(a,a)')
-     &             '# num electro vdwattr vdwrepu polsolv ',
-     &             'apolsol rdesolv rhydroe totalscore fullpol fullapo' !write header
-                call gzwrite(fdmol, molbuf, istat)
-                !write(*,*) "I AM HERE writemol2"
-                do atomcount = 1, db2lig%total_atoms
-                    write(molbuf, MOL2ASD) atomcount,
-     &                  atomscore%atom_es(atomcount),
-     &                  atomscore%atom_vas(atomcount),
-     &                  atomscore%atom_vrs(atomcount),
-     &                  atomscore%atom_ps(atomcount),
-     &                  atomscore%atom_as(atomcount),
-     &                  atomscore%atom_rd(atomcount),
-c     &                  atomscore%atom_ds(atomcount),
-     &                  atomscore%atom_hs(atomcount),
-     &                  atomscore%atom_score(atomcount),
-     &                  -db2lig%atom_polsolv(atomcount), !these are - since full score
-     &                  -db2lig%atom_apolsolv(atomcount) !is solvation, we want desolv
-                    call gzwrite(fdmol, molbuf, istat)
-                enddo
-          endif
+c          do arbcount = 1, db2lig%mlines - 4
+c                write(molbuf, MOL2A) 'Arbitrary',
+c     &                    db2lig%arbitrary(arbcount)
+c                call gzwrite(fdmol, molbuf, istat)
+c          enddo
+c          write(molbuf, MOL2F) 'Ligand Energy',
+c     &        db2lig%set_energy(setcount)
+c          call gzwrite(fdmol, molbuf, istat)
+
+      
+c      Zack edit: print per atom scores but total scores only
+c      instead of all score components
+      IF (options0%per_atom_scores) THEN
+      WRITE(molbuf,'(A)') '# per atom total score'
+      CALL gzwrite(fdmol, molbuf, istat)
+      DO atomcount = 1, db2lig%total_atoms
+         WRITE(molbuf,'(A,F6.2)') '# ', atomscore%atom_score(atomcount)
+         CALL gzwrite(fdmol, molbuf, istat)
+      END DO
+      END IF
+
+c      OLD CODE:
+c           if (options0%per_atom_scores) then !have to write out scores for each atom
+c                 write(molbuf, '(a,a)')
+c      &             '# num electro vdwattr vdwrepu polsolv ',
+c      &             'apolsol rdesolv rhydroe totalscore fullpol fullapo' !write header
+c                 call gzwrite(fdmol, molbuf, istat)
+c                 !write(*,*) "I AM HERE writemol2"
+c                 do atomcount = 1, db2lig%total_atoms
+c                     write(molbuf, MOL2ASD) atomcount,
+c      &                  atomscore%atom_es(atomcount),
+c      &                  atomscore%atom_vas(atomcount),
+c      &                  atomscore%atom_vrs(atomcount),
+c      &                  atomscore%atom_ps(atomcount),
+c      &                  atomscore%atom_as(atomcount),
+c      &                  atomscore%atom_rd(atomcount),
+c      &                  atomscore%atom_ds(atomcount),
+c      &                  atomscore%atom_hs(atomcount),
+c      &                  atomscore%atom_score(atomcount),
+c      &                  -db2lig%atom_polsolv(atomcount), !these are - since full score
+c      &                  -db2lig%atom_apolsolv(atomcount) !is solvation, we want desolv
+c                     call gzwrite(fdmol, molbuf, istat)
+c                 enddo
+c           endif
+
+
           !write(*,*) "I AM HERE writemol2"
           write(molbuf, MOL280) " " !empty line
           call gzwrite(fdmol, molbuf, istat)
