@@ -92,7 +92,7 @@ c     these variables (argument & fname) are for dynamic INDOCK filename
       real, dimension(3) :: tempminlimits, tempmaxlimits ! for outside_grid checking
       integer, parameter :: MAXTYV = 26 !vdw types, only ever 26
       integer, parameter :: MAXOR = 1000000 !orientations, should be dynamic 
-      integer, parameter :: MAXCTR = 4 !how many centers match, 4 is fine
+      integer, parameter :: MAXCTR = 999 !how many centers match, 4 is fine
       real, dimension(MAXTYV) :: sra, srb !square roots of vdw parms
       type(spherest) :: spheres0
       integer, parameter :: MAXLNS = 3000 !max lines in INDOCK file
